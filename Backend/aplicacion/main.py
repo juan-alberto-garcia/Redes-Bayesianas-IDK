@@ -1,20 +1,29 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from aplicacion.modelos import(RedBayes, SolicitudInferencia, RespuestaInferencia)
+from aplicacion.modelos import (
+    RedBayes,
+    SolicitudInferencia,
+    RespuestaInferencia
+)
+
 from aplicacion.validacion import validarRed
 from aplicacion.inferencia import inferirRed
+from aplicacion.modelos_hmm import (
+    SolicitudHMM,
+    RespuestaHMM
+)
 
+from aplicacion.hmm import resolverHMM
 
-#Crear aplicacion
 aplicacion = FastAPI(
     title="IDK",
     description="Proyecto Modelos probabilistas",
     version="0.1.0"
 )
 
-#Permitir la comunicacion con el Frontend
 aplicacion.add_middleware(
-    CORSMiddleware, allow_origins=[
+    CORSMiddleware,
+    allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173"
     ],
@@ -22,41 +31,54 @@ aplicacion.add_middleware(
     allow_headers=["*"]
 )
 
-#Ruta
 @aplicacion.get("/")
 def inicio():
     return {
         "nombre": "IDK",
         "mensaje": "Servidor Funcionando"
     }
-#Estado del servidor
+
 @aplicacion.get("/estado")
 def verificar_estado():
-    return{
-        "estado":"correcto",
-        "aplicacion":"IDK"
+    return {
+        "estado": "correcto",
+        "aplicacion": "IDK"
     }
 
-#Validar una red bayesiana
 @aplicacion.post("/api/validar")
-def validarRedApi(red:RedBayes):
+def validarRedApi(red: RedBayes):
     try:
         validarRed(red)
-        return{"valida":True, "mensaje":"Red bayesiana valida"}
+        return {
+            "valida": True,
+            "mensaje": "Red bayesiana valida"
+        }
     except ValueError as error:
         raise HTTPException(
             status_code=422,
             detail=str(error)
         ) from error
 
-#Resolver una consulta bayesiana
 @aplicacion.post(
     "/api/inferir",
     response_model=RespuestaInferencia
 )
-def inferirRedApi(solicitud:SolicitudInferencia):
+def inferirRedApi(solicitud: SolicitudInferencia):
     try:
         return inferirRed(solicitud)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
+        ) from error
+
+@aplicacion.post(
+    "/api/hmm",
+    response_model=RespuestaHMM
+)
+def resolverHMMApi(solicitud: SolicitudHMM):
+    try:
+        return resolverHMM(solicitud)
     except ValueError as error:
         raise HTTPException(
             status_code=422,
