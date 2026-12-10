@@ -1,6 +1,6 @@
 # Entregables académicos
 
-- **Memoria Técnica.pdf**. Fundamentos, arquitectura, ejercicios, pruebas y contribuciones.
-- **Manual de Usuario.pdf**. Instalación, flujos de la interfaz y ejemplos.
+Esta carpeta contiene los documentos corregidos de la Parte 1.
 
-La reorganización prepara esta ubicación. La revisión de los entregables se gestiona en su etapa documental.
+- Instalación, flujos de la interfaz y ejemplos. [Manual de Usuario.pdf](Manual%20de%20Usuario.pdf)
+- Fundamentos, arquitectura, ejercicios, pruebas y contribuciones. [Memoria Técnica.pdf](Memoria%20T%C3%A9cnica.pdf)
