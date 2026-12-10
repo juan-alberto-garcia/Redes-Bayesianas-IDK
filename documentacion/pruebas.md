@@ -4,6 +4,8 @@
 **Equipo:** Juan Alberto, Edson, Obed y Paco  
 **Fecha:** 3 de noviembre de 2026
 
+Las secciones 1 a 19 conservan el registro de la entrega inicial. La sección 20 recoge las comprobaciones efectuadas durante la revisión del 9 de diciembre de 2026.
+
 ## 1. Objetivo
 
 Realizamos pruebas durante cada etapa para comprobar que la aplicación continuara funcionando después de incorporar nuevas herramientas.
@@ -318,3 +320,98 @@ Las pruebas nos ayudaron a comprobar que el sistema conserva su funcionamiento a
 Verificamos el motor mediante pruebas automatizadas y realizamos comprobaciones manuales de editor, consultas, JSON, ejemplos, historial, reportes y Android.
 
 El registro conserva tanto los resultados aprobados como las limitaciones y pruebas pendientes.
+
+## 20. Verificación del 9 de diciembre de 2026
+
+Se verificó en Windows la revisión [`c60594e`](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c60594e) de IDK.
+
+| Área | Comando desde la raíz | Resultado de esta revisión |
+|---|---|---|
+| Suite del backend | `cd Backend`, luego `python -m unittest discover -s pruebas -p 'test_*.py' -v` en el entorno virtual | 32 de 32 pruebas aprobadas en 0,486 s con Python 3.13.7, FastAPI 0.162.0 y Uvicorn 0.54.0. |
+| Instalación limpia del backend | `cd Backend`, crear y activar un entorno virtual, luego `python -m pip install -r requirements.txt` y ejecutar la suite | Instalación aprobada. Se repitieron las 32 pruebas y todas pasaron en 0,265 s con FastAPI 0.166.0, Uvicorn 0.56.0 y httpx2 2.18.1. |
+| Compilación del frontend | `npm --prefix Frontend run build` | 195 módulos transformados y compilación aprobada en 1,32 s con Node.js 22.19.0, npm 11.21.1 y Vite 8.3.5. |
+| Instalación limpia del frontend | `npm --prefix Frontend install` y luego `npm --prefix Frontend run build` | 81 paquetes instalados en una copia temporal. Compilación aprobada con 195 módulos en 814 ms. `npm ci` rechazó el archivo de bloqueo de esta revisión por faltar React Flow 11.11.4 y sus dependencias. |
+| Arranque local y proxy | Uvicorn y Vite con las dependencias limpias, luego `GET /estado` y `POST /api/inferir` a través de Vite | HTTP 200 en ambas rutas. La consulta del ejercicio 1 devolvió `0,837399960960`. Se usaron los puertos temporales 18083 (FastAPI) y 15173 (Vite) para verificar el flujo en paralelo al entorno de captura. |
+| Verificador matemático independiente | `python -B -m verificador_independiente.pruebas_motor` | Todos los casos terminaron correctamente. Se reprodujeron, entre otros resultados, las distribuciones `b1 = 0,7`, `b2 = 0,3` y `b1 = 0,5857142857`, `b2 = 0,4142857143`. |
+| Configuración de contenedor | `docker compose config` | Configuración válida. Compose construye el backend desde `Backend/` y publica el puerto 8000 del contenedor en `127.0.0.1:8082`. El frontend se ejecuta por separado con Vite en el puerto 5173. |
+| Ejecución del contenedor | `docker compose up --build -d`, `docker compose ps` y `GET /estado` | Construcción, arranque y respuesta `{"estado":"correcto","aplicacion":"IDK"}` verificados en Docker Desktop. Se usó una copia temporal de Compose con puerto local 18082 para conservar el servidor existente en 8082. |
+
+La suite incluye pruebas de API, modelos, validación, factores e inferencia en [`Backend/pruebas/`](../Backend/pruebas/). El verificador tiene su propia implementación y sus casos están en [`verificador_independiente/pruebas_motor.py`](../verificador_independiente/pruebas_motor.py).
+
+### 20.1. Comparación de los cinco ejercicios obligatorios
+
+Se cargaron las redes directamente del catálogo de la revisión `c60594e`. Se enviaron las cinco redes a `POST /api/validar` y las cinco consultas a `POST /api/inferir` mediante `TestClient` de FastAPI. Los resultados coincidieron con el enumerador independiente con una tolerancia absoluta de `1e-12` y con las referencias históricas al redondear a dos decimales porcentuales. [Catálogo de esa revisión](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/blob/c60594ea981507bb8dd3a8d06cc7b882cb26398b/Frontend/src/ejemplos/redesMaestroOficial.ts) · [Enumerador independiente](../verificador_independiente/enumeracion.py)
+
+Las 68 filas de las tablas CPT de los cinco ejercicios del manual original coinciden con el catálogo, incluidas las condiciones de los padres y las probabilidades de ambos estados.
+
+| Ejercicio | Nodos | Consulta | Probabilidad posterior de la API y por enumeración | Probabilidad de la evidencia en la API | Referencia |
+|---|---:|---|---:|---:|---:|
+| 1. Ciberseguridad | 3 | P(P=1 \| A=1) | 0,837399960960 | 0,102460000 | 83,74 % |
+| 2. Mundial de fútbol | 4 | P(G=1 \| R=1) | 0,438000000000 | 0,500000000 | 43,80 % |
+| 3. Videojuegos | 5 | P(R=1 \| K=1) | 0,561611374408 | 0,474750000 | 56,16 % |
+| 5. Ransomware | 6 | P(I=1 \| T=1, L=1) | 0,989776896743 | 0,096947666 | 98,98 % |
+| 10. Octavos de final | 10 | P(G=1 \| Le=1, Cl=1) | 0,387000000000 | 0,060000000 | 38,70 % |
+
+Para repetir la comparación desde la raíz en PowerShell, use Node.js 22 y las dependencias de Python instaladas en `Backend/.venv`. El bloque carga el catálogo TypeScript desde su ruta modular, pasa las CPT al enumerador y prueba la API en el propio proceso. [Catálogo actual de IDK](../Frontend/src/modulos/redes_bayesianas/ejemplos/redesMaestroOficial.ts)
+
+```powershell
+@'
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path('Backend').resolve()))
+from aplicacion.main import aplicacion
+from fastapi.testclient import TestClient
+from verificador_independiente.enumeracion import enumerar
+from verificador_independiente.modelos import Nodo, RedBayesiana
+from verificador_independiente.validacion import validar_red
+
+codigo = (
+    "import {redesMaestro} from './Frontend/src/modulos/redes_bayesianas/ejemplos/redesMaestroOficial.ts';"
+    "console.log(JSON.stringify(redesMaestro));"
+)
+comando = ['node', '--experimental-strip-types', '--input-type=module', '-e', codigo]
+ejercicios = json.loads(subprocess.check_output(comando))
+assert [len(caso['red']['nodos']) for caso in ejercicios] == [3, 4, 5, 6, 10]
+
+with TestClient(aplicacion) as cliente:
+    for caso in ejercicios:
+        red = caso['red']
+        red_independiente = RedBayesiana()
+        for nodo in red['nodos']:
+            padres = nodo['padres']
+            cpt = {
+                tuple(fila['condiciones'][padre] for padre in padres) + (estado,): valor
+                for fila in nodo['tabla']
+                for estado, valor in fila['probabilidades'].items()
+            }
+            red_independiente.agregar_nodo(Nodo(nodo['id'], nodo['estados'], padres, cpt))
+
+        assert not validar_red(red_independiente)
+        assert cliente.post('/api/validar', json=red).json()['valida']
+        consulta, estado = caso['consulta'], caso['estadoConsulta']
+        evidencia = caso['evidencias']
+        distribucion = enumerar(red_independiente, consulta, evidencia)
+        respuesta = cliente.post('/api/inferir', json={
+            'red': red, 'variables_consulta': [consulta], 'evidencia': evidencia,
+            'mostrar_pasos': True,
+        })
+        respuesta.raise_for_status()
+        datos = respuesta.json()
+        api = {fila['asignacion'][consulta]: fila['probabilidad']
+               for fila in datos['distribucion']}
+        assert api.keys() == distribucion.keys()
+        assert all(abs(api[s] - distribucion[s]) <= 1e-12 for s in api)
+        assert abs(sum(api.values()) - 1) <= 1e-12
+        assert round(api[estado], 4) == caso['resultadoEsperado']
+        print(f"Ejercicio {caso['ejercicio']}: {api[estado]:.12f}")
+'@ | & '.\Backend\.venv\Scripts\python.exe' -B -
+```
+
+### 20.2. Alcance pendiente
+
+En esta revisión se verificaron el entorno local de Windows y el backend en Docker Desktop. La compatibilidad de la aplicación completa en GNU/Linux y macOS y las comprobaciones manuales en Android quedan fuera de la ejecución de esta revisión. El apartado 15 conserva los resultados históricos de Android.
+
+Al corte de `c60594e`, los modelos ocultos de Markov y sus pruebas independientes de Forward, Backward y Viterbi estaban pendientes. La navegación y la conservación del estado entre módulos también quedaban fuera de esa revisión. La interfaz HMM se incorporó después mediante el PR #8 y muestra un aviso al intentar resolver mientras siga pendiente su integración con la API de IDK. [PR #8](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/8)

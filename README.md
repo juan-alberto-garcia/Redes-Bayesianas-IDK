@@ -1,12 +1,14 @@
 # Redes Bayesianas IDK
 
-Aplicación web que desarrollamos para crear, visualizar, modificar y consultar redes bayesianas discretas mediante el algoritmo de eliminación de variables.
+Aplicación web para crear, visualizar, modificar y consultar redes bayesianas discretas mediante eliminación de variables. El repositorio oficial contiene la entrega de la Parte 1 y sus cambios de integración. [Redes-Bayesianas-IDK](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK)
 
 **Materia:** Modelos Probabilistas  
 **Carrera:** Ingeniería en Computación  
 **Universidad:** Universidad Michoacana de San Nicolás de Hidalgo  
 **Equipo:** Juan Alberto Garcia Chavez, Edson Alejandro Sáyago Morales, Obed Alberto González Robledo y Francisco Rafael Hurtado Guzmán.  
-**Fecha:** 3 de noviembre de 2026
+**Entrega original:** 3 de noviembre de 2026
+
+**Revisión documental:** 9 de diciembre de 2026
 
 ## Descripción
 
@@ -15,6 +17,14 @@ Desarrollamos Redes Bayesianas IDK para facilitar el trabajo con redes probabil�
 La aplicación permite construir una red desde una interfaz gráfica, configurar sus probabilidades y ejecutar consultas sin necesidad de utilizar comandos para las operaciones habituales.
 
 El motor de inferencia está implementado en Python mediante operaciones propias sobre factores.
+
+## Evolución de las partes 1 y 2
+
+La Parte 1 comenzó con FastAPI y el motor de eliminación de variables en `servidor/`. La reorganización del 28 de octubre trasladó el servidor y sus pruebas a `Backend/` e incorporó React con Vite en `Frontend/`. La integración posterior reunió el editor gráfico, las consultas, el intercambio JSON, los ejemplos, el historial y los reportes A4. [Commit `9685ca4`](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/9685ca449e9c85c7b134712bc9e92977a5c0d913) · [PR #6](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/6)
+
+La reorganización modular separó el motor bayesiano y reservó la ubicación del backend y de las pruebas para modelos ocultos de Markov (HMM). El PR #8 integró la portada, la navegación entre módulos y la interfaz basada en Redes-Bayesianas-Vercel. La aplicación conserva el estado de los módulos abiertos al alternar entre ellos durante la sesión. [Reorganización modular](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c187f7b) · [PR #8](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/8)
+
+La interfaz HMM permite elegir Evaluación o Decodificación y editar el modelo y la secuencia de observaciones. Al solicitar un cálculo, muestra que la conexión con la API de IDK está pendiente. La ejecución de Forward, Backward y Viterbi depende de integrar el backend. La propuesta de algoritmos y pruebas de Francisco Rafael Hurtado Guzmán sigue en revisión. [PR #7](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/7)
 
 ## Funcionalidades
 
@@ -50,6 +60,11 @@ Redes-Bayesianas-IDK/
 │   ├── aplicacion/
 │   │   ├── main.py
 │   │   ├── redes_bayesianas/
+│   │   │   ├── factores.py
+│   │   │   ├── inferencia.py
+│   │   │   ├── modelos.py
+│   │   │   ├── rutas.py
+│   │   │   └── validacion.py
 │   │   └── hmm/
 │   ├── pruebas/
 │   │   ├── redes_bayesianas/
@@ -65,26 +80,30 @@ Redes-Bayesianas-IDK/
 │   │       ├── redes_bayesianas/
 │   │       └── hmm/
 │   ├── package.json
+│   ├── package-lock.json
 │   └── vite.config.ts
+├── verificador_independiente/
 ├── documentacion/
 │   ├── README.md
+│   ├── contribuciones.md
+│   ├── pruebas.md
 │   ├── redes_bayesianas/
 │   ├── hmm/
 │   ├── arquitectura/
 │   ├── pruebas/
 │   └── entregables/
-├── verificador_independiente/
+│       ├── Memoria Técnica.pdf
+│       └── Manual de Usuario.pdf
 ├── compose.yaml
 └── README.md
 ```
 
-La Parte 1 reorganiza los módulos de Redes Bayesianas alrededor de `Backend/aplicacion/main.py` y `Frontend/src/App.tsx`. La Parte 2 comparte este proyecto. Su estructura está preparada y la propuesta de algoritmos de Francisco Rafael Hurtado Guzmán sigue en revisión. [PR #7](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/7)
+`Backend/aplicacion/main.py` reúne las rutas de FastAPI y monta el router bayesiano. `Frontend/src/App.tsx` abre los módulos, cuyos componentes residen en `Frontend/src/modulos/`. Los servicios comunes de API e historial se encuentran en `Frontend/src/servicios/`.
 
 ## Requisitos
 
-- Python 3.12 o compatible.
-- Node.js 22 o compatible.
-- npm.
+- Python 3.12 o 3.13. La imagen de Docker usa 3.12 y la revisión en Windows usó 3.13.7.
+- Node.js 22.12 o posterior con npm. La revisión usó Node.js 22.19.0.
 - Navegador web actualizado.
 - Docker y Docker Compose, opcionales.
 
@@ -92,37 +111,34 @@ La Parte 1 reorganiza los módulos de Redes Bayesianas alrededor de `Backend/apl
 
 ### Backend
 
-Desde la raíz:
+Desde la raíz del repositorio, en PowerShell.
 
 ```powershell
 cd Backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m uvicorn aplicacion.main:aplicacion --host 127.0.0.1 --port 8082
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn aplicacion.main:aplicacion --host 127.0.0.1 --port 8082
 ```
 
-Si ya existe el entorno virtual, podemos reutilizarlo.
+Si ya existe un entorno virtual compatible, se puede omitir su creación. FastAPI expone el estado y la documentación interactiva en el puerto 8082. [Estado](http://127.0.0.1:8082/estado) · [Documentación de API](http://127.0.0.1:8082/docs)
 
 ### Frontend
 
-En otra terminal:
+En otra terminal de PowerShell, desde la raíz del repositorio.
 
 ```powershell
 cd Frontend
-npm install
-npm run dev
+npm.cmd install
+npm.cmd run dev
 ```
 
-Abrimos la dirección que indique Vite, normalmente:
+Abre la interfaz en el puerto 5173 y elige **Redes Bayesianas**. La etiqueta **Backend conectado** confirma que Vite puede pasar solicitudes a FastAPI. Mantén ambas terminales abiertas durante el uso. [Abrir IDK](http://localhost:5173)
 
-`http://localhost:5173`
-
-Si el servidor está conectado, la interfaz debe mostrar `Backend: correcto`.
+El archivo `package-lock.json` de la versión revisada no incluye todas las dependencias de `package.json`. La instalación limpia se verificó con `npm install`. Usa ese comando hasta que se sincronice el archivo de bloqueo en el repositorio oficial.
 
 ## Instalación en GNU/Linux
 
-Los comandos equivalentes para crear y activar el entorno virtual son:
+En una terminal, desde la raíz del repositorio.
 
 ```bash
 cd Backend
@@ -132,7 +148,7 @@ python -m pip install -r requirements.txt
 python -m uvicorn aplicacion.main:aplicacion --host 127.0.0.1 --port 8082
 ```
 
-Para el frontend:
+En otra terminal, desde la raíz del repositorio.
 
 ```bash
 cd Frontend
@@ -140,34 +156,36 @@ npm install
 npm run dev
 ```
 
-Estas instrucciones describen el procedimiento previsto; la compatibilidad completa en GNU/Linux sigue pendiente de prueba formal.
+La compatibilidad completa en GNU/Linux sigue pendiente de prueba formal.
 
 ## Ejecución con Docker
 
-Desde la raíz del proyecto:
+Compose inicia el backend. En `compose.yaml`, el servicio `servidor` se construye con `Backend/Dockerfile`. Publica FastAPI en `127.0.0.1:8082` y lo dirige al puerto `8000` del contenedor. Si ya ejecutas Uvicorn localmente en el puerto 8082, detenlo antes de iniciar el servicio de Compose.
+
+Desde la raíz del repositorio.
 
 ```bash
 docker compose up --build -d
-```
-
-Comprobamos los servicios:
-
-```bash
 docker compose ps
 ```
 
-Para detenerlos:
+Después inicia el frontend con Vite en otra terminal, siguiendo los comandos de Windows o GNU/Linux. Comprueba el estado de FastAPI y abre la interfaz. [Estado](http://127.0.0.1:8082/estado) · [Abrir IDK](http://localhost:5173)
+
+Para detener el backend de Compose, ejecuta desde la raíz del repositorio.
 
 ```bash
 docker compose down
 ```
 
-Los puertos deben revisarse en `compose.yaml`.
+En la revisión de `c60594e` se validó `docker compose config` y se construyó y ejecutó el backend desde una copia del proyecto. La comprobación usó el puerto de host 18082 porque el servicio existente ocupaba el 8082.
 
 ## API
 
+El módulo bayesiano envía solicitudes JSON de ruta relativa mediante `Frontend/src/servicios/clienteApi.ts`. Durante el desarrollo, `Frontend/vite.config.ts` reenvía `/estado` y `/api` desde el puerto 5173 a FastAPI en `127.0.0.1:8082`. El router de `Backend/aplicacion/redes_bayesianas/rutas.py` usa los modelos del mismo directorio para validar la entrada y devolver el resultado JSON.
+
 | Método | Endpoint | Descripción |
 |---|---|---|
+| GET | `/` | Inicio del servidor FastAPI |
 | GET | `/estado` | Estado del servidor |
 | POST | `/api/validar` | Validación de redes |
 | POST | `/api/inferir` | Inferencia probabilística |
@@ -178,7 +196,7 @@ Las redes utilizan una estructura con nombre, versión y nodos.
 
 Cada nodo contiene identificador, nombre, estados, padres, posición gráfica y CPT.
 
-Ejemplo parcial:
+El siguiente fragmento muestra el formato de un nodo.
 
 ```json
 {
@@ -224,7 +242,7 @@ La aplicación incluye doce redes.
 | 5 | Ransomware | 6 | P(I=1 \| T=1,L=1) |
 | 10 | Octavos | 10 | P(G=1 \| Le=1,Cl=1) |
 
-Resultados de referencia obtenidos por enumeración independiente:
+Resultados de referencia obtenidos por enumeración independiente en la entrega original.
 
 - Ciberseguridad: 83.74 %.
 - Mundial: 43.80 %.
@@ -246,13 +264,13 @@ Estos siete ejemplos y el selector original fueron aportados por Obed y adaptado
 
 ## Ejecutar las pruebas
 
-Desde `Backend`, con el entorno virtual activado:
+Desde `Backend` en PowerShell, con las dependencias ya instaladas.
 
 ```powershell
-python -m unittest discover -s pruebas -p "test_*.py" -v
+.\.venv\Scripts\python.exe -m unittest discover -s pruebas -p 'test_*.py' -v
 ```
 
-Resultado final registrado:
+Resultado histórico del 3 de noviembre de 2026.
 
 ```text
 Ran 32 tests in 0.739s
@@ -260,66 +278,56 @@ Ran 32 tests in 0.739s
 OK
 ```
 
-Para compilar el frontend desde la raíz:
+Para compilar el frontend desde la raíz del repositorio, con sus dependencias instaladas.
 
 ```powershell
-npm --prefix .\Frontend run build
+npm.cmd --prefix .\Frontend run build
 ```
 
-La compilación de integración de C06 se realizó correctamente con 194 módulos transformados.
+La compilación de integración de C06 registró 194 módulos transformados. El equipo también registró comprobaciones manuales en las doce redes, el historial, los reportes y Android.
 
-También realizamos pruebas manuales de las doce redes, historial, reportes y Android.
+En la revisión del 9 de diciembre de 2026 sobre `c60594e` se aprobaron las 32 pruebas del backend y la compilación transformó 195 módulos. También se comprobó que las cinco consultas oficiales coinciden con una enumeración exhaustiva independiente y con los valores históricos redondeados. [Revisión `c60594e`](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c60594ea981507bb8dd3a8d06cc7b882cb26398b) · [Registro de pruebas](documentacion/pruebas.md)
 
-Los resultados y limitaciones están documentados en:
-
-`documentacion/pruebas.md`
+El verificador independiente de redes bayesianas de la Parte 1 se puede ejecutar desde la raíz con `python -m verificador_independiente.pruebas_motor`. [Verificador independiente](verificador_independiente/README.md)
 
 ## Plataformas
 
 | Plataforma | Estado |
 |---|---|
-| Windows 11 | Probada |
-| Android mediante navegador | Probada |
-| Docker | Probado |
+| Windows 11 | Probado en la entrega original y en esta revisión |
+| Android mediante navegador | Probado en la entrega original |
+| Docker | Probado en la entrega original y en esta revisión |
 | GNU/Linux | Pendiente de verificación completa |
 | macOS | No probado |
 
 ## Documentación
 
-Los índices reúnen la arquitectura, el estado de cada módulo, las pruebas y los entregables. [Índice de documentación](documentacion/README.md)
+El índice reúne la arquitectura, el estado de cada módulo, las pruebas y los entregables. La memoria y el manual registran la revisión de la Parte 1.
+
+- [Índice de documentación](documentacion/README.md)
+- [Memoria Técnica.pdf](documentacion/entregables/Memoria%20T%C3%A9cnica.pdf)
+- [Manual de Usuario.pdf](documentacion/entregables/Manual%20de%20Usuario.pdf)
+- [Registro de pruebas](documentacion/pruebas.md)
 
 ## Integrantes y contribuciones
 
 **Juan Alberto:** backend original, algoritmo de eliminación de variables, API e integración de componentes.
 
-**Edson:** trabajo de frontend y funcionalidades relacionadas con edición gráfica y múltiples evidencias.
+**Edson:** propuesta del editor gráfico y múltiples evidencias en el PR #4, con coautoría registrada en los commits de integración del grafo y consultas conjuntas.
 
 **Obed:** selector y siete redes de ejemplo; trabajo documentado en el PR #5.
 
-**Francisco:** Validador independiente del backend, revisión y limpieza de archivos del proyecto, con contribuciones registradas en GitHub.
+**Francisco:** verificador matemático independiente y sus pruebas, limpieza de archivos e integración inicial de múltiples evidencias y JSON en los PR #1 y #3.
 
-El registro y el historial describen las contribuciones de la Parte 1. [Contribuciones de la entrega original](documentacion/contibuciones.md)
+La trazabilidad de la Parte 1 registra los commits, el alcance de cada cambio y sus evidencias. [Contribuciones del equipo](documentacion/contribuciones.md)
 
 ## Relación con Vercel
 
-Mantenemos dos repositorios independientes:
-
-- `Redes-Bayesianas-IDK`.
-- `Redes-Bayesianas-Vercel`.
-
-**El despliegue existente en Vercel conserva la versión de su propio repositorio. No será sustituido ni actualizado automáticamente desde IDK.**
+El PR #8 adaptó la interfaz de `Redes-Bayesianas-Vercel` a IDK. El repositorio y el despliegue de Vercel se gestionan por separado. IDK se ejecuta con FastAPI y Vite desde su repositorio oficial. [Redes-Bayesianas-IDK](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK)
 
 ## Limitaciones conocidas
 
 - Falta una prueba completa de compatibilidad GNU/Linux.
-- El comparador automático auxiliar de los cinco ejercicios oficiales no concluyó su ejecución.
+- El comparador automático auxiliar de la entrega original quedó inconcluso. El registro distingue ese intento de la comparación reproducida en esta revisión.
 - Los factores grandes se muestran resumidos en los reportes PDF.
-- El historial se almacena localmente en el navegador.
-
-## Conclusión
-
-Redes Bayesianas IDK reúne las principales funcionalidades necesarias para crear, modificar, validar y consultar redes bayesianas desde una interfaz gráfica.
-
-Nuestro desarrollo combina un motor propio de inferencia, herramientas visuales, almacenamiento JSON y pruebas que permiten revisar su funcionamiento.
-
-El historial de GitHub conserva la evolución del proyecto y las contribuciones del equipo.
+- El historial se almacena localmente en cada origen del navegador. Exporta la red a JSON para conservar cambios sin ejecutar una consulta o para moverla a otro equipo.

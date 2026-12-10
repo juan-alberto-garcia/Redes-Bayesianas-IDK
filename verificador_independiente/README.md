@@ -49,20 +49,16 @@ El programa ejecuta las pruebas y muestra los resultados en la terminal.
 
 - Se pueden utilizar varias variables como evidencia en una consulta.
 - Actualmente se consulta una sola variable a la vez.
-- La comparación con las cinco redes oficiales de la aplicación IDK está pendiente de realizarse.
+- En el registro original quedó pendiente la comparación con las cinco redes oficiales de IDK. La revisión del 9 de diciembre de 2026 ejecutó esa comparación con el enumerador de este verificador y FastAPI. [Comprobación de los cinco ejercicios](../documentacion/pruebas.md#201-comparación-de-los-cinco-ejercicios-obligatorios)
 
 En las pruebas matemáticas realizadas, los resultados de eliminación de variables coincidieron con los de enumeración exhaustiva.
 
 También se comprobó que el verificador detecta los errores de estructura y evidencia incluidos en las pruebas.
 
-Los detalles numéricos se encuentran en `RESULTADOS_PRUEBAS.md`.
+Los detalles numéricos de las pruebas originales se encuentran en el [registro de resultados](RESULTADOS_PRUEBAS.md).
 
-El verificador se mantiene separado del motor bayesiano de la aplicación principal, ubicado en `Backend/aplicacion/redes_bayesianas/`. En la etapa original la ruta era `servidor/aplicacion`.
+El verificador se mantiene separado del motor bayesiano de la aplicación principal. El motor pasó de `servidor/aplicacion` a `Backend/aplicacion` el 28 de octubre de 2026 y, tras la reorganización modular, se encuentra en `Backend/aplicacion/redes_bayesianas/`. [Reorganización original del repositorio](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/9685ca449e9c85c7b134712bc9e92977a5c0d913)
 
 Esta separación permite conservar dos implementaciones independientes y facilitar la comparación de resultados. El verificador no reemplaza el motor matemático de la aplicación principal.
 
-Los cambios de este módulo se realizaron en la rama:
-
-`feat/motor-matematico`
-
-La incorporación del verificador está pendiente de revisión e integración mediante un Pull Request dirigido a la rama `main`.
+Los cambios de este módulo se realizaron en la rama `feat/motor-matematico`. Su integración, que figuraba como pendiente en el registro original, se completó el 31 de octubre de 2026, hora de Ciudad de México. [PR #1](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/1)
