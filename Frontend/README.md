@@ -1,32 +1,21 @@
-# React + TypeScript + Vite
+# Frontend de Redes Bayesianas IDK
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React, TypeScript, Vite y React Flow proporcionan el editor y la interfaz de consultas de redes bayesianas. `src/App.tsx` coordina la navegación. Los componentes bayesianos están en `src/modulos/redes_bayesianas/` y el formulario de modelos ocultos de Markov (HMM) está en `src/modulos/hmm/`. El cliente HTTP y el historial local se encuentran en `src/servicios/`.
 
-Currently, two official plugins are available:
+El formulario HMM permite editar el modelo y las observaciones. Al elegir **Resolver problema**, indica que la integración con la API de IDK está pendiente. [Interfaz integrada en el PR #8](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/8)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Ejecutar y compilar
 
-## React Compiler
+Inicia FastAPI en `127.0.0.1:8082` con Python o Docker Compose. En otra terminal de PowerShell, desde la raíz del repositorio, ejecuta los comandos siguientes. [Instrucciones de arranque del backend](../README.md#instalación-local-en-windows)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+cd Frontend
+npm.cmd install
+npm.cmd run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+En GNU/Linux se usan `npm install` y `npm run dev`. El servidor de desarrollo reenvía las rutas `/estado` y `/api` a FastAPI. Abre la aplicación y selecciona **Redes Bayesianas**. El módulo muestra **Backend conectado** cuando recibe la respuesta de estado. [Abrir IDK](http://localhost:5173)
+
+Desde `Frontend/` ejecuta `npm.cmd run build` en PowerShell o `npm run build` en GNU/Linux para generar `dist/`. La instalación limpia del proyecto revisado se comprobó con `npm install`. El archivo de bloqueo de esa revisión requiere sincronización para `npm ci`. [Registro de comprobaciones](../documentacion/pruebas.md#20-verificación-del-9-de-diciembre-de-2026)
+
+Consulta la memoria, el manual y el estado de la integración de la Parte 2 en el índice. [Documentación oficial de IDK](../documentacion/README.md)
