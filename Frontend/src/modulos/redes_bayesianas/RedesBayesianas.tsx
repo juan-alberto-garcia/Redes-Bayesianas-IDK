@@ -1,24 +1,29 @@
-
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { clienteApi } from '../../servicios/clienteApi';
+
 import EditorCpt from './componentes/EditorCpt';
-import EditorEstados from './componentes/EditorEstados';
+import GrafoBayesiano from './componentes/GrafoBayesiano';
 import GestorJson from './componentes/GestorJson';
 import EditorConsultaConjunta from './componentes/EditorConsultaConjunta';
-import GrafoBayesiano from './componentes/GrafoBayesiano';
+import EditorEstados from './componentes/EditorEstados';
+import SelectorEjemplos from './componentes/SelectorEjemplos';
 import HistorialConsultas from './componentes/HistorialConsultas';
 import ReporteImpresion from './componentes/ReporteImpresion';
+import ProcedimientoInferencia from './componentes/ProcedimientoInferencia';
+
+import { ejemploInicial, type EjemploIdk } from './ejemplos/catalogo';
+
 import {
     crearFirmaRed,
     leerHistorial,
     guardarHistorial,
     LIMITE_HISTORIAL
 } from '../../servicios/historialConsultas';
-import type { RegistroConsulta } from '../../servicios/historialConsultas';
-import { SelectorEjemplos } from './componentes/SelectorEjemplos';
-import { convertirRedObed } from './ejemplos/convertirRedObed';
-import type { RedBayesiana } from './ejemplos/tiposObed';
+
+import type {
+    RegistroConsulta
+} from '../../servicios/historialConsultas';
 
 import type {
     RedBayes,
@@ -29,68 +34,9 @@ import type {
 
 import './RedesBayesianas.css';
 
-// Red de prueba
-const redEjemplo: RedBayes = {
-    nombre: 'Red de prueba IDK',
-    formato: 1,
-    nodos: [
-        {
-            id: 'A',
-            nombre: 'Lluvia',
-            estados: ['Si', 'No'],
-            padres: [],
-            posicion: { x: 100, y: 100 },
-            tabla: [
-                {
-                    condiciones: {},
-                    probabilidades: {
-                        Si: 0.3,
-                        No: 0.7
-                    }
-                }
-            ]
-        },
-        {
-            id: 'B',
-            nombre: 'Cesped mojado',
-            estados: ['Si', 'No'],
-            padres: ['A'],
-            posicion: { x: 350, y: 100 },
-            tabla: [
-                {
-                    condiciones: { A: 'Si' },
-                    probabilidades: {
-                        Si: 0.9,
-                        No: 0.1
-                    }
-                },
-                {
-                    condiciones: { A: 'No' },
-                    probabilidades: {
-                        Si: 0.2,
-                        No: 0.8
-                    }
-                }
-            ]
-        },
-        {
-            id: 'C',
-            nombre: 'Trafico',
-            estados: ['Si', 'No'],
-            padres: [],
-            posicion: { x: 100, y: 300 },
-            tabla: [
-                {
-                    condiciones: {},
-                    probabilidades: {
-                        Si: 0.4,
-                        No: 0.6
-                    }
-                }
-            ]
-        }
-    ]
-};
+
+const LIMITE_FILAS_CPT = 512;
+
 
 // Comprobar si existe un camino dirigido
 function existeCamino(
@@ -130,7 +76,35 @@ function existeCamino(
     return false;
 }
 
-// Construir la tabla cuando cambian los padres
+
+// Contar filas de una tabla CPT
+function contarFilasCpt(
+    padres: string[],
+    nodos: NodoBayes[]
+): number {
+
+    let cantidad = 1;
+
+    for (const idPadre of padres) {
+
+        const padre = nodos.find(
+            nodo => nodo.id === idPadre
+        );
+
+        if (!padre) {
+            throw new Error(
+                `No existe el padre ${idPadre}.`
+            );
+        }
+
+        cantidad *= padre.estados.length;
+    }
+
+    return cantidad;
+}
+
+
+// Construir una tabla CPT uniforme
 function construirTabla(
     nodoHijo: NodoBayes,
     padresNuevos: string[],
@@ -146,7 +120,9 @@ function construirTabla(
         );
 
         if (!padre) {
-            throw new Error('No se encontro el nodo padre');
+            throw new Error(
+                `No se encontro el padre ${idPadre}.`
+            );
         }
 
         combinaciones = combinaciones.flatMap(
@@ -163,6 +139,7 @@ function construirTabla(
 
     return combinaciones.map(condiciones => ({
         condiciones,
+
         probabilidades: Object.fromEntries(
             nodoHijo.estados.map(estado => [
                 estado,
@@ -172,65 +149,231 @@ function construirTabla(
     }));
 }
 
-function RedesBayesianas() {
 
+// Aplicacion principal
+export default function RedesBayesianas() {
 
+    const [redActual, setRedActual] = useState<RedBayes>(
+        () => structuredClone(ejemploInicial.red)
+    );
 
-    // Red editable
-    const [redActual, setRedActual] =
-        useState<RedBayes>(redEjemplo);
+    const [versionCpt, setVersionCpt] = useState(0);
 
-    // Estado del servidor
-    const [conexion, setConexion] =
-        useState('Comprobando...');
+    const [conexion, setConexion] = useState(
+        'Comprobando...'
+    );
 
-    // Consulta y múltiples evidencias
-    const [consultas, setConsultas] = useState<string[]>(['A']);
+    const [consultas, setConsultas] = useState<string[]>([
+        ejemploInicial.consulta
+    ]);
 
     const [evidencias, setEvidencias] = useState<
-        { variable: string; estado: string }[]
-    >([]);
+        Record<string, string>
+    >({
+        ...ejemploInicial.evidencias
+    });
 
-    // Padres seleccionados para cada nodo
-    const [padresSeleccionados, setPadresSeleccionados] =
-        useState<Record<string, string>>({});
+    const [
+        nodoSeleccionado,
+        setNodoSeleccionado
+    ] = useState<string | null>(null);
 
-    // Resultados
+    const [
+        padresSeleccionados,
+        setPadresSeleccionados
+    ] = useState<Record<string, string>>({});
+
     const [resultado, setResultado] =
         useState<RespuestaInferencia | null>(null);
 
-    // Mensajes
     const [mensaje, setMensaje] = useState('');
     const [error, setError] = useState('');
     const [cargando, setCargando] = useState(false);
-    // Conservar los resultados de consultas anteriores.
+
     const [historial, setHistorial] =
         useState<RegistroConsulta[]>(leerHistorial);
 
-    // Comprobar conexion con FastAPI
+    const solicitudActual = useRef(0);
+
+
+    // Consultar estado del Backend
     useEffect(() => {
 
         clienteApi.estado()
-            .then(datos => setConexion(datos.estado))
-            .catch(() => setConexion('Desconectado'));
+            .then(datos => {
+                setConexion(datos.estado);
+            })
+            .catch(() => {
+                setConexion('Desconectado');
+            });
 
     }, []);
 
-    // Actualizar el historial guardado en este navegador.
+
+    // Guardar historial
     useEffect(() => {
+
         guardarHistorial(historial);
+
     }, [historial]);
-    // Limpiar resultados anteriores
+
+
+    // Limpiar resultados
     function limpiarResultados() {
+
+        solicitudActual.current += 1;
+
+        setCargando(false);
         setResultado(null);
         setMensaje('');
         setError('');
     }
 
-    // Cambiar consulta individual o conjunta
-    function cambiarConsultas(nuevas: string[]) {
-        const validas = [...new Set(nuevas)].filter(
-            id => redActual.nodos.some(nodo => nodo.id === id)
+
+    // Reemplazar red activa
+    function reemplazarRed(
+        nuevaRed: RedBayes,
+        nuevasConsultas: string[],
+        nuevasEvidencias: Record<string, string>,
+        textoMensaje: string
+    ) {
+
+        solicitudActual.current += 1;
+        setCargando(false);
+
+        setRedActual(nuevaRed);
+
+        setVersionCpt(anterior => anterior + 1);
+
+        setConsultas([...nuevasConsultas]);
+        setEvidencias({ ...nuevasEvidencias });
+
+        setNodoSeleccionado(null);
+        setPadresSeleccionados({});
+
+        setResultado(null);
+        setError('');
+        setMensaje(textoMensaje);
+    }
+
+
+    // Importar JSON
+    async function importarRed(nuevaRed: RedBayes) {
+
+        await clienteApi.validar(nuevaRed);
+
+        reemplazarRed(
+            nuevaRed,
+            [nuevaRed.nodos[0].id],
+            {},
+            `Red "${nuevaRed.nombre}" importada correctamente.`
+        );
+    }
+
+
+    // Cargar ejemplo
+    async function cargarEjemplo(ejemplo: EjemploIdk) {
+
+        const nuevaRed = structuredClone(ejemplo.red);
+
+        try {
+            await clienteApi.validar(nuevaRed);
+            reemplazarRed(
+                nuevaRed,
+                [ejemplo.consulta],
+                ejemplo.evidencias,
+                `Ejemplo "${ejemplo.titulo}" cargado correctamente.`
+            );
+        } catch (problema) {
+            setMensaje('');
+            setError(problema instanceof Error
+                ? problema.message
+                : 'No se pudo cargar el ejemplo');
+        }
+    }
+
+
+    // Recuperar consulta del historial
+    function recuperarConsulta(
+        registro: RegistroConsulta
+    ) {
+
+        const mismaRed =
+            crearFirmaRed(redActual) === registro.firmaRed;
+
+        if (!mismaRed) {
+
+            const confirmar = window.confirm(
+                'La consulta guardada utiliza una red ' +
+                'diferente o con otras CPT.\n\n' +
+                'Para recuperarla se reemplazara la red actual.\n' +
+                'Exporta primero tus cambios a JSON ' +
+                'si deseas conservarlos.\n\n' +
+                '¿Continuar?'
+            );
+
+            if (!confirmar) {
+                return;
+            }
+        }
+
+        solicitudActual.current += 1;
+        setCargando(false);
+
+        if (!mismaRed) {
+
+            reemplazarRed(
+                structuredClone(registro.red),
+                registro.consultas,
+                registro.evidencias,
+                'Se recupero la red original de la consulta.'
+            );
+
+        } else {
+
+            setConsultas([...registro.consultas]);
+            setEvidencias({ ...registro.evidencias });
+
+            setError('');
+            setMensaje(
+                'Consulta recuperada del historial.'
+            );
+        }
+
+        setResultado(
+            structuredClone(registro.resultado)
+        );
+    }
+
+
+    // Eliminar registro
+    function eliminarRegistro(id: string) {
+
+        setHistorial(anteriores =>
+            anteriores.filter(
+                registro => registro.id !== id
+            )
+        );
+    }
+
+
+    // Vaciar historial
+    function vaciarHistorial() {
+        setHistorial([]);
+    }
+
+
+    // Cambiar variables de consulta
+    function cambiarConsultas(
+        nuevasConsultas: string[]
+    ) {
+
+        const validas = [
+            ...new Set(nuevasConsultas)
+        ].filter(id =>
+            redActual.nodos.some(
+                nodo => nodo.id === id
+            )
         );
 
         if (validas.length === 0) {
@@ -239,147 +382,51 @@ function RedesBayesianas() {
 
         setConsultas(validas);
 
-        // Consulta y evidencia no pueden compartir variable
-        setEvidencias(anterior =>
-            anterior.filter(
-                item => !validas.includes(item.variable)
-            )
-        );
-
-        limpiarResultados();
-    }
-    // Agregar una evidencia
-    function agregarEvidencia() {
-
-        const disponibles = redActual.nodos.filter(
-            nodo =>
-                !consultas.includes(nodo.id) &&
-                !evidencias.some(
-                    evidencia => evidencia.variable === nodo.id
+        setEvidencias(anteriores =>
+            Object.fromEntries(
+                Object.entries(anteriores).filter(
+                    ([id]) => !validas.includes(id)
                 )
-        );
-
-        if (disponibles.length === 0) {
-            setError(
-                'No hay más variables disponibles como evidencia'
-            );
-            return;
-        }
-
-        setEvidencias(anterior => [
-            ...anterior,
-            {
-                variable: disponibles[0].id,
-                estado: disponibles[0].estados[0]
-            }
-        ]);
-
-        limpiarResultados();
-    }
-
-    // Cambiar la variable de una evidencia
-    function cambiarVariableEvidencia(
-        indice: number,
-        variable: string
-    ) {
-
-        const nodo = redActual.nodos.find(
-            n => n.id === variable
-        );
-
-        if (!nodo) {
-            return;
-        }
-
-        setEvidencias(anterior =>
-            anterior.map((evidencia, i) =>
-                i === indice
-                    ? {
-                        variable,
-                        estado: nodo.estados[0]
-                    }
-                    : evidencia
             )
         );
 
         limpiarResultados();
     }
 
-    // Cambiar el estado de una evidencia
-    function cambiarEstadoEvidencia(
-        indice: number,
-        estado: string
+
+    // Cambiar evidencia
+    function actualizarEvidencias(
+        nuevas: Record<string, string>
     ) {
 
-        setEvidencias(anterior =>
-            anterior.map((evidencia, i) =>
-                i === indice
-                    ? { ...evidencia, estado }
-                    : evidencia
+        const permitidas = Object.fromEntries(
+            Object.entries(nuevas).filter(
+                ([id, estado]) =>
+                    !consultas.includes(id) &&
+                    redActual.nodos.some(
+                        nodo =>
+                            nodo.id === id &&
+                            nodo.estados.includes(estado)
+                    )
             )
         );
 
-        limpiarResultados();
-    }
-
-    // Eliminar una evidencia
-    function eliminarEvidencia(indice: number) {
-
-        setEvidencias(anterior =>
-            anterior.filter((_, i) => i !== indice)
-        );
+        setEvidencias(permitidas);
 
         limpiarResultados();
     }
 
-    // Importar una red validada por GestorJson
-    async function importarRed(nuevaRed: RedBayes): Promise<void> {
 
-        // Verificar tambien con el backend real de IDK
-        await clienteApi.validar(nuevaRed);
-
-        setRedActual(nuevaRed);
-        setConsultas([nuevaRed.nodos[0].id]);
-        setEvidencias([]);
-        setPadresSeleccionados({});
-        setResultado(null);
-        setCargando(false);
-        setError('');
-
-        setMensaje(
-            `Red "${nuevaRed.nombre}" importada correctamente.`
-        );
-    }
-
-    // C06: cargar ejemplos del PR de Obed conservando el backend original.
-    async function cargarEjemplo(ejemplo: RedBayesiana): Promise<void> {
-        if (!window.confirm(
-            `Cargar "${ejemplo.nombre}"?\nLa red actual sera reemplazada. ` +
-            'Exporta primero un JSON si deseas conservarla.'
-        )) {
-            return;
-        }
-        try {
-            const nuevaRed = convertirRedObed(ejemplo);
-            const validacion = await clienteApi.validar(nuevaRed);
-            if (!validacion.valida) {
-                throw new Error(validacion.mensaje || 'Red no valida');
-            }
-            await importarRed(nuevaRed);
-            setMensaje(`Ejemplo "${ejemplo.nombre}" cargado correctamente.`);
-        } catch (problema) {
-            setMensaje('');
-            setError(problema instanceof Error
-                ? problema.message
-                : 'No se pudo cargar el ejemplo');
-        }
-    }
-    // Agregar un nodo
+    // Agregar nodo
     function agregarNodo() {
 
         if (redActual.nodos.length >= 10) {
+
             setMensaje('');
-            setError('La red no puede superar los 10 nodos');
+            setError(
+                'La red no puede superar los 10 nodos.'
+            );
+
             return;
         }
 
@@ -394,31 +441,38 @@ function RedesBayesianas() {
         }
 
         const nuevoNodo: NodoBayes = {
+
             id: `N${numero}`,
             nombre: `Nodo ${numero}`,
+
             estados: ['Si', 'No'],
             padres: [],
-            tabla: [
-                {
-                    condiciones: {},
-                    probabilidades: {
-                        Si: 0.5,
-                        No: 0.5
-                    }
-                }
-            ],
+
             posicion: {
                 x: 100 +
                     (redActual.nodos.length % 3) * 220,
+
                 y: 100 +
                     Math.floor(
                         redActual.nodos.length / 3
                     ) * 150
-            }
+            },
+
+            tabla: [
+                {
+                    condiciones: {},
+
+                    probabilidades: {
+                        Si: 0.50,
+                        No: 0.50
+                    }
+                }
+            ]
         };
 
         setRedActual(anterior => ({
             ...anterior,
+
             nodos: [
                 ...anterior.nodos,
                 nuevoNodo
@@ -428,20 +482,21 @@ function RedesBayesianas() {
         limpiarResultados();
     }
 
-    // Cambiar el nombre de un nodo
+
+    // Renombrar nodo
     function renombrarNodo(id: string) {
 
-        const nodoSeleccionado = redActual.nodos.find(
-            nodo => nodo.id === id
+        const nodo = redActual.nodos.find(
+            actual => actual.id === id
         );
 
-        if (!nodoSeleccionado) {
+        if (!nodo) {
             return;
         }
 
         const nuevoNombre = window.prompt(
             'Nuevo nombre del nodo:',
-            nodoSeleccionado.nombre
+            nodo.nombre
         );
 
         if (nuevoNombre === null) {
@@ -449,34 +504,42 @@ function RedesBayesianas() {
         }
 
         if (!nuevoNombre.trim()) {
+
             setMensaje('');
-            setError('El nombre no puede estar vacio');
+            setError(
+                'El nombre no puede estar vacio.'
+            );
+
             return;
         }
 
         setRedActual(anterior => ({
             ...anterior,
-            nodos: anterior.nodos.map(nodo =>
-                nodo.id === id
+
+            nodos: anterior.nodos.map(actual =>
+                actual.id === id
                     ? {
-                        ...nodo,
+                        ...actual,
                         nombre: nuevoNombre.trim()
                     }
-                    : nodo
+                    : actual
             )
         }));
 
         limpiarResultados();
     }
 
-    // Eliminar un nodo
+
+    // Eliminar nodo
     function eliminarNodo(id: string) {
 
         if (redActual.nodos.length <= 3) {
+
             setMensaje('');
             setError(
-                'La red debe conservar al menos 3 nodos'
+                'La red debe conservar al menos 3 nodos.'
             );
+
             return;
         }
 
@@ -485,10 +548,12 @@ function RedesBayesianas() {
         );
 
         if (hijos.length > 0) {
+
             setMensaje('');
             setError(
-                'Primero debes quitar las relaciones de este nodo'
+                'Primero debes quitar las relaciones de este nodo.'
             );
+
             return;
         }
 
@@ -500,39 +565,52 @@ function RedesBayesianas() {
             return;
         }
 
-        const nodosRestantes = redActual.nodos.filter(
+        const restantes = redActual.nodos.filter(
             nodo => nodo.id !== id
         );
 
-        setRedActual(anterior => ({
-            ...anterior,
-            nodos: nodosRestantes
-        }));
-
-        setConsultas(anterior => {
-            const restantes = anterior.filter(
-                variable => variable !== id
-            );
-
-            return restantes.length > 0
-                ? restantes
-                : [nodosRestantes[0].id];
-        });
-
-        // Quitar la evidencia si corresponde al nodo eliminado
-        setEvidencias(anterior =>
-            anterior.filter(
-                evidencia => evidencia.variable !== id
-            )
+        const nuevasConsultas = consultas.filter(
+            actual => actual !== id
         );
 
-        setPadresSeleccionados(anterior => {
+        if (nuevasConsultas.length === 0) {
+            nuevasConsultas.push(
+                restantes[0].id
+            );
+        }
 
-            const nuevos = { ...anterior };
+        setRedActual(anterior => ({
+            ...anterior,
+            nodos: restantes
+        }));
+
+        setNodoSeleccionado(actual =>
+            actual === id ? null : actual
+        );
+
+        setConsultas(nuevasConsultas);
+
+        setEvidencias(anteriores => {
+
+            const nuevas = { ...anteriores };
+
+            delete nuevas[id];
+
+            for (const idConsulta of nuevasConsultas) {
+                delete nuevas[idConsulta];
+            }
+
+            return nuevas;
+        });
+
+        setPadresSeleccionados(anteriores => {
+
+            const nuevos = { ...anteriores };
 
             delete nuevos[id];
 
             for (const hijoId of Object.keys(nuevos)) {
+
                 if (nuevos[hijoId] === id) {
                     nuevos[hijoId] = '';
                 }
@@ -544,7 +622,8 @@ function RedesBayesianas() {
         limpiarResultados();
     }
 
-    // Agregar una relacion padre-hijo
+
+    // Agregar relacion dirigida
     function agregarRelacion(
         idPadre: string,
         idHijo: string
@@ -559,22 +638,32 @@ function RedesBayesianas() {
         );
 
         if (!padre || !hijo) {
+
             setMensaje('');
-            setError('Selecciona un nodo padre valido');
+            setError(
+                'Selecciona un nodo padre valido.'
+            );
+
             return;
         }
 
         if (idPadre === idHijo) {
+
             setMensaje('');
             setError(
-                'Un nodo no puede ser su propio padre'
+                'Un nodo no puede ser su propio padre.'
             );
+
             return;
         }
 
         if (hijo.padres.includes(idPadre)) {
+
             setMensaje('');
-            setError('Esta relacion ya existe');
+            setError(
+                'Esta relacion ya existe.'
+            );
+
             return;
         }
 
@@ -585,10 +674,32 @@ function RedesBayesianas() {
                 redActual.nodos
             )
         ) {
+
             setMensaje('');
             setError(
-                'No se puede crear la relacion: produciria un ciclo'
+                'No se puede crear la relacion: produciria un ciclo.'
             );
+
+            return;
+        }
+
+        const padresNuevos = [
+            ...hijo.padres,
+            idPadre
+        ];
+
+        const filas = contarFilasCpt(
+            padresNuevos,
+            redActual.nodos
+        );
+
+        if (filas > LIMITE_FILAS_CPT) {
+
+            setMensaje('');
+            setError(
+                'Esta relacion generaria una CPT demasiado grande.'
+            );
+
             return;
         }
 
@@ -601,11 +712,6 @@ function RedesBayesianas() {
             return;
         }
 
-        const padresNuevos = [
-            ...hijo.padres,
-            idPadre
-        ];
-
         const tablaNueva = construirTabla(
             hijo,
             padresNuevos,
@@ -614,6 +720,7 @@ function RedesBayesianas() {
 
         setRedActual(anterior => ({
             ...anterior,
+
             nodos: anterior.nodos.map(nodo =>
                 nodo.id === idHijo
                     ? {
@@ -625,15 +732,16 @@ function RedesBayesianas() {
             )
         }));
 
-        setPadresSeleccionados(anterior => ({
-            ...anterior,
+        setPadresSeleccionados(anteriores => ({
+            ...anteriores,
             [idHijo]: ''
         }));
 
         limpiarResultados();
     }
 
-    // Eliminar una relacion padre-hijo
+
+    // Quitar relacion
     function quitarRelacion(
         idPadre: string,
         idHijo: string
@@ -643,7 +751,10 @@ function RedesBayesianas() {
             nodo => nodo.id === idHijo
         );
 
-        if (!hijo || !hijo.padres.includes(idPadre)) {
+        if (
+            !hijo ||
+            !hijo.padres.includes(idPadre)
+        ) {
             return;
         }
 
@@ -668,6 +779,7 @@ function RedesBayesianas() {
 
         setRedActual(anterior => ({
             ...anterior,
+
             nodos: anterior.nodos.map(nodo =>
                 nodo.id === idHijo
                     ? {
@@ -682,198 +794,8 @@ function RedesBayesianas() {
         limpiarResultados();
     }
 
-        // Guardar las posiciones del editor grafico
-    function moverNodos(
-        movimientos: {
-            id: string;
-            posicion: { x: number; y: number };
-        }[]
-    ) {
-        setRedActual(anterior => ({
-            ...anterior,
 
-            nodos: anterior.nodos.map(nodo => {
-                const movimiento = movimientos.find(
-                    actual => actual.id === nodo.id
-                );
-
-                if (!movimiento) {
-                    return nodo;
-                }
-
-                return {
-                    ...nodo,
-                    posicion: {
-                        x: movimiento.posicion.x,
-                        y: movimiento.posicion.y
-                    }
-                };
-            })
-        }));
-    }
-
-    // Guardar los estados de una variable
-    function guardarEstados(
-        idNodo: string,
-        estados: string[]
-    ): { correcto: boolean; mensaje: string } {
-
-        const nodoOriginal = redActual.nodos.find(
-            nodo => nodo.id === idNodo
-        );
-
-        if (!nodoOriginal) {
-            return {
-                correcto: false,
-                mensaje: 'El nodo seleccionado no existe.'
-            };
-        }
-
-        const nuevosEstados = estados.map(
-            estado => estado.trim()
-        );
-
-        if (
-            nuevosEstados.length < 2 ||
-            nuevosEstados.length > 6 ||
-            nuevosEstados.some(
-                estado => estado.length === 0 ||
-                    estado.length > 40
-            )
-        ) {
-            return {
-                correcto: false,
-                mensaje:
-                    'Se requieren de 2 a 6 estados de hasta 40 caracteres.'
-            };
-        }
-
-        const nombres = nuevosEstados.map(
-            estado => estado.toLocaleLowerCase('es')
-        );
-
-        if (new Set(nombres).size !== nombres.length) {
-            return {
-                correcto: false,
-                mensaje: 'Existen estados repetidos.'
-            };
-        }
-
-        const iguales =
-            nuevosEstados.length === nodoOriginal.estados.length &&
-            nuevosEstados.every(
-                (estado, indice) =>
-                    estado === nodoOriginal.estados[indice]
-            );
-
-        if (iguales) {
-            return {
-                correcto: true,
-                mensaje: 'No hubo cambios en los estados.'
-            };
-        }
-
-        // Preparar una copia de la red
-        const nodosNuevos = redActual.nodos.map(nodo =>
-            nodo.id === idNodo
-                ? { ...nodo, estados: [...nuevosEstados] }
-                : nodo
-        );
-
-        // Comprobar tamaÃ±o de las tablas afectadas
-        const afectados = nodosNuevos.filter(nodo =>
-            nodo.id === idNodo ||
-            nodo.padres.includes(idNodo)
-        );
-
-        for (const nodo of afectados) {
-            let filas = 1;
-
-            for (const idPadre of nodo.padres) {
-                const padre = nodosNuevos.find(
-                    actual => actual.id === idPadre
-                );
-
-                if (!padre) {
-                    return {
-                        correcto: false,
-                        mensaje: `No existe el padre ${idPadre}.`
-                    };
-                }
-
-                filas *= padre.estados.length;
-            }
-
-            if (filas > 512) {
-                return {
-                    correcto: false,
-                    mensaje:
-                        `La CPT de ${nodo.nombre} requiere ${filas} filas. ` +
-                        'El limite permitido es 512.'
-                };
-            }
-        }
-
-        const nombresAfectados = afectados
-            .map(nodo => nodo.nombre)
-            .join(', ');
-
-        const confirmar = window.confirm(
-            'Al cambiar los estados se reiniciaran las CPT ' +
-            'de los siguientes nodos:\n\n' +
-            nombresAfectados +
-            '\n\nÂ¿Deseas continuar?'
-        );
-
-        if (!confirmar) {
-            return {
-                correcto: false,
-                mensaje: 'Cambio cancelado.'
-            };
-        }
-
-        // Reconstruir las CPT afectadas
-        const actualizados = nodosNuevos.map(nodo => {
-            const afectado =
-                nodo.id === idNodo ||
-                nodo.padres.includes(idNodo);
-
-            if (!afectado) {
-                return nodo;
-            }
-
-            return {
-                ...nodo,
-                tabla: construirTabla(
-                    nodo,
-                    nodo.padres,
-                    nodosNuevos
-                )
-            };
-        });
-
-        setRedActual(anterior => ({
-            ...anterior,
-            nodos: actualizados
-        }));
-
-        // Eliminar evidencias cuyo estado ya no existe
-        setEvidencias(anteriores =>
-            anteriores.filter(evidencia =>
-                evidencia.variable !== idNodo ||
-                nuevosEstados.includes(evidencia.estado)
-            )
-        );
-
-        limpiarResultados();
-
-        return {
-            correcto: true,
-            mensaje:
-                'Estados guardados. Revisa las CPT reiniciadas.'
-        };
-    }
-    // Guardar una tabla CPT editada
+    // Guardar tabla CPT
     function guardarCpt(
         idNodo: string,
         tablaNueva: FilaProbabilidad[]
@@ -881,6 +803,7 @@ function RedesBayesianas() {
 
         setRedActual(anterior => ({
             ...anterior,
+
             nodos: anterior.nodos.map(nodo =>
                 nodo.id === idNodo
                     ? {
@@ -894,7 +817,228 @@ function RedesBayesianas() {
         limpiarResultados();
     }
 
-    // Validar la red bayesiana
+
+    // Guardar estados personalizados
+    function guardarEstados(
+        idNodo: string,
+        estados: string[]
+    ): {
+        correcto: boolean;
+        mensaje: string;
+    } {
+
+        const nodo = redActual.nodos.find(
+            actual => actual.id === idNodo
+        );
+
+        if (!nodo) {
+
+            return {
+                correcto: false,
+                mensaje: 'El nodo seleccionado no existe.'
+            };
+        }
+
+        if (
+            estados.length < 2 ||
+            estados.length > 6
+        ) {
+
+            return {
+                correcto: false,
+                mensaje:
+                    'Se requieren entre 2 y 6 estados.'
+            };
+        }
+
+        const nodosConEstados = redActual.nodos.map(
+            actual =>
+                actual.id === idNodo
+                    ? {
+                        ...actual,
+                        estados: [...estados]
+                    }
+                    : actual
+        );
+
+        const afectados = nodosConEstados.filter(
+            actual =>
+                actual.id === idNodo ||
+                actual.padres.includes(idNodo)
+        );
+
+        for (const afectado of afectados) {
+
+            const filas = contarFilasCpt(
+                afectado.padres,
+                nodosConEstados
+            );
+
+            if (filas > LIMITE_FILAS_CPT) {
+
+                return {
+                    correcto: false,
+
+                    mensaje:
+                        `El cambio generaria ${filas} filas ` +
+                        `en la CPT de ${afectado.nombre}. ` +
+                        `El limite es ${LIMITE_FILAS_CPT}.`
+                };
+            }
+        }
+
+        const nombresHijos = afectados
+            .filter(actual => actual.id !== idNodo)
+            .map(actual => actual.nombre);
+
+        let advertencia =
+            `Se modificaran los estados de "${nodo.nombre}".\n\n` +
+            'Su tabla CPT se reiniciara con ' +
+            'probabilidades uniformes.';
+
+        if (nombresHijos.length > 0) {
+
+            advertencia +=
+                '\n\nTambien se reiniciaran las CPT de:\n' +
+                nombresHijos.join('\n');
+        }
+
+        advertencia += '\n\n¿Deseas continuar?';
+
+        if (!window.confirm(advertencia)) {
+
+            return {
+                correcto: false,
+                mensaje: 'Cambio cancelado.'
+            };
+        }
+
+        const nodosActualizados = nodosConEstados.map(
+            actual => {
+
+                const afectado =
+                    actual.id === idNodo ||
+                    actual.padres.includes(idNodo);
+
+                if (!afectado) {
+                    return actual;
+                }
+
+                return {
+                    ...actual,
+
+                    tabla: construirTabla(
+                        actual,
+                        actual.padres,
+                        nodosConEstados
+                    )
+                };
+            }
+        );
+
+        setRedActual(anterior => ({
+            ...anterior,
+            nodos: nodosActualizados
+        }));
+
+        setEvidencias(anteriores => {
+
+            if (
+                !Object.prototype.hasOwnProperty.call(
+                    anteriores,
+                    idNodo
+                )
+            ) {
+                return anteriores;
+            }
+
+            if (estados.includes(anteriores[idNodo])) {
+                return anteriores;
+            }
+
+            const nuevas = { ...anteriores };
+            delete nuevas[idNodo];
+
+            return nuevas;
+        });
+
+        setVersionCpt(anterior => anterior + 1);
+
+        limpiarResultados();
+
+        const mensajeExito =
+            `Estados de "${nodo.nombre}" actualizados. ` +
+            'Revisa las tablas CPT.';
+
+        setMensaje(mensajeExito);
+
+        return {
+            correcto: true,
+            mensaje: mensajeExito
+        };
+    }
+
+
+    // Guardar posiciones del grafo
+    function moverNodos(
+        movimientos: {
+            id: string;
+            posicion: {
+                x: number;
+                y: number;
+            };
+        }[]
+    ) {
+
+        const posiciones = new Map(
+            movimientos.map(movimiento => [
+                movimiento.id,
+                movimiento.posicion
+            ])
+        );
+
+        setRedActual(anterior => {
+
+            let huboCambios = false;
+
+            const nodos = anterior.nodos.map(nodo => {
+
+                const posicion = posiciones.get(
+                    nodo.id
+                );
+
+                if (!posicion) {
+                    return nodo;
+                }
+
+                if (
+                    nodo.posicion.x === posicion.x &&
+                    nodo.posicion.y === posicion.y
+                ) {
+                    return nodo;
+                }
+
+                huboCambios = true;
+
+                return {
+                    ...nodo,
+                    posicion
+                };
+            });
+
+            if (!huboCambios) {
+                return anterior;
+            }
+
+            return {
+                ...anterior,
+                nodos
+            };
+        });
+    }
+
+
+    // Validar red en FastAPI
     async function validar() {
 
         setError('');
@@ -912,140 +1056,169 @@ function RedesBayesianas() {
             setError(
                 problema instanceof Error
                     ? problema.message
-                    : 'Error de validacion'
+                    : 'Error de validacion.'
             );
         }
     }
 
-    // Restaurar resultados y parametros desde el historial.
-    function recuperarConsulta(registro: RegistroConsulta) {
-        const mismaRed = crearFirmaRed(redActual) === registro.firmaRed;
 
-        if (!mismaRed && !window.confirm(
-            'La consulta utiliza una red o CPT distintas. ' +
-            'Exporta tus cambios a JSON antes de continuar. ' +
-            'Deseas reemplazar la red actual?'
-        )) {
-            return;
-        }
-
-        if (!mismaRed) {
-            setRedActual(structuredClone(registro.red));
-            setPadresSeleccionados({});
-        }
-
-        setConsultas([...registro.consultas]);
-
-        setEvidencias(Object.entries(registro.evidencias).map(
-            ([variable, estado]) => ({ variable, estado })
-        ));
-
-        setResultado(structuredClone(registro.resultado));
-        setCargando(false);
-        setError('');
-        setMensaje('Consulta recuperada del historial.');
-    }
-
-    // Eliminar una consulta guardada.
-    function eliminarRegistro(id: string) {
-        setHistorial(anteriores => anteriores.filter(
-            registro => registro.id !== id
-        ));
-    }
-
-    // Vaciar todas las consultas guardadas.
-    function vaciarHistorial() {
-        setHistorial([]);
-    }
-    // Ejecutar eliminacion de variables
+    // Calcular probabilidades y solicitar procedimiento
     async function calcular() {
+
+        const redConsultada = structuredClone(
+            redActual
+        );
+
+        const consultasGuardadas = [
+            ...consultas
+        ];
+
+        const evidenciasGuardadas = {
+            ...evidencias
+        };
+
+        const identificadorSolicitud =
+            ++solicitudActual.current;
 
         setCargando(true);
         setError('');
         setResultado(null);
 
-        // Preparar todas las evidencias
-        const evidencia: Record<string, string> = {};
-
-        for (const item of evidencias) {
-            evidencia[item.variable] = item.estado;
-        }
-
         try {
 
             const respuesta = await clienteApi.inferir(
-                redActual,
-                consultas,
-                evidencia,
+                redConsultada,
+                consultasGuardadas,
+                evidenciasGuardadas,
+
+                // Solicitar pasos reales al Backend
                 true
             );
 
+            if (
+                identificadorSolicitud !==
+                solicitudActual.current
+            ) {
+                return;
+            }
+
             setResultado(respuesta);
 
-            // Guardar una copia de la red, consulta, evidencia y resultado.
-            const redGuardada = structuredClone(redActual);
-            const consultasGuardadas = [...consultas];
-
             const registro: RegistroConsulta = {
-                id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+
+                id:
+                    `${Date.now()}-` +
+                    Math.random().toString(36).slice(2),
+
                 fecha: new Date().toISOString(),
-                red: redGuardada,
-                firmaRed: crearFirmaRed(redGuardada),
+
+                red: redConsultada,
+
+                firmaRed: crearFirmaRed(
+                    redConsultada
+                ),
+
                 consulta: consultasGuardadas[0],
-                consultaNombre: consultasGuardadas.map(id =>
-                    redGuardada.nodos.find(nodo => nodo.id === id)?.nombre || id
-                ).join(', '),
+
+                consultaNombre:
+                    consultasGuardadas.map(id =>
+                        redConsultada.nodos.find(
+                            nodo => nodo.id === id
+                        )?.nombre || id
+                    ).join(', '),
+
                 consultas: consultasGuardadas,
-                evidencias: { ...evidencia },
-                resultado: structuredClone(respuesta)
+
+                evidencias: evidenciasGuardadas,
+
+                resultado: structuredClone(
+                    respuesta
+                )
             };
 
-            setHistorial(anteriores => [registro, ...anteriores]
-                .slice(0, LIMITE_HISTORIAL));
+            setHistorial(anteriores => [
+                registro,
+                ...anteriores
+            ].slice(0, LIMITE_HISTORIAL));
 
         } catch (problema) {
 
-            setError(
-                problema instanceof Error
-                    ? problema.message
-                    : 'Error de inferencia'
-            );
+            if (
+                identificadorSolicitud ===
+                solicitudActual.current
+            ) {
+
+                setError(
+                    problema instanceof Error
+                        ? problema.message
+                        : 'Error de inferencia.'
+                );
+            }
 
         } finally {
 
-            setCargando(false);
+            if (
+                identificadorSolicitud ===
+                solicitudActual.current
+            ) {
+                setCargando(false);
+            }
         }
     }
 
+
     return (
-        <main className="aplicacion">
 
-            {/* Encabezado */}
+        <main className="aplicacion bayes">
             <header className="encabezado">
-
                 <div>
-                    <h1>Redes Bayesianas IDK</h1>
-                    <p>Modelos probabilistas</p>
+                    <h1>Redes Bayesianas</h1>
+                    <p>{redActual.nombre}</p>
                 </div>
-
-                <span className="estado">
-                    Backend: {conexion}
+                <span className="estado" data-conexion={conexion} role="status">
+                    {conexion === 'correcto' ? 'Backend conectado' : conexion}
                 </span>
-
             </header>
 
-            {/* Panel de red bayesiana */}
-            <section className="panel">
+            <nav className="navegacion-bayes" aria-label="Secciones de Redes Bayesianas">
+                <a href="#grafo-bayes">Grafo</a>
+                <a href="#nodos-bayes">Nodos</a>
+                <a href="#parametros-bayes">Estados y CPT</a>
+                <a href="#consulta-bayes">Consulta</a>
+                <a href="#historial-bayes">Historial</a>
+            </nav>
 
-                <h2>Red bayesiana</h2>
+            <div className="bayes-vista" id="grafo-bayes">
+                <GrafoBayesiano
+                    red={redActual}
+                    seleccionado={nodoSeleccionado}
+                    onSeleccionar={setNodoSeleccionado}
+                    onConectar={agregarRelacion}
+                    onDesconectar={quitarRelacion}
+                    onMoverNodos={moverNodos}
+                />
+                <aside className="bayes-recursos" aria-label="Ejemplos y archivos">
+                    <SelectorEjemplos onCargar={cargarEjemplo} />
+                    <GestorJson red={redActual} onImportar={importarRed} />
+                </aside>
+            </div>
 
-                <p>{redActual.nombre}</p>
+            <section className="panel" id="nodos-bayes">
+                <header className="panel-encabezado">
+                    <div>
+                        <h2>Red bayesiana</h2>
+                        <p>Nodos: {redActual.nodos.length} / 10</p>
+                    </div>
+                    <div className="accionesRed">
+                        <button type="button" className="botonSecundario" onClick={validar}>
+                            Validar red
+                        </button>
+                        <button type="button" onClick={agregarNodo} disabled={redActual.nodos.length >= 10}>
+                            + Agregar nodo
+                        </button>
+                    </div>
+                </header>
 
-                <p>
-                    Nodos: {redActual.nodos.length} / 10
-                </p>
-
-                {/* Mostrar tarjetas de nodos */}
                 <div className="nodos">
 
                     {redActual.nodos.map(nodo => (
@@ -1055,9 +1228,11 @@ function RedesBayesianas() {
                             key={nodo.id}
                         >
 
-                            <strong>{nodo.nombre}</strong>
+                            <strong>
+                                {nodo.nombre}
+                            </strong>
 
-                            <small>
+                            <small className="nodo-identificador">
                                 ID: {nodo.id}
                             </small>
 
@@ -1074,7 +1249,7 @@ function RedesBayesianas() {
                                 }
                             </small>
 
-                            {/* Padres actuales */}
+
                             <div className="listaPadres">
 
                                 {nodo.padres.map(idPadre => (
@@ -1084,6 +1259,7 @@ function RedesBayesianas() {
                                         type="button"
                                         className="botonPadre"
                                         title="Quitar relacion"
+
                                         onClick={() =>
                                             quitarRelacion(
                                                 idPadre,
@@ -1098,7 +1274,7 @@ function RedesBayesianas() {
 
                             </div>
 
-                            {/* Seleccionar un nuevo padre */}
+
                             <div className="configuracionPadres">
 
                                 <label>
@@ -1110,10 +1286,12 @@ function RedesBayesianas() {
                                             padresSeleccionados[nodo.id] ||
                                             ''
                                         }
+
                                         onChange={evento =>
                                             setPadresSeleccionados(
-                                                anterior => ({
-                                                    ...anterior,
+                                                anteriores => ({
+                                                    ...anteriores,
+
                                                     [nodo.id]:
                                                         evento.target.value
                                                 })
@@ -1147,12 +1325,15 @@ function RedesBayesianas() {
 
                                 </label>
 
+
                                 <button
                                     type="button"
                                     className="botonSecundario"
+
                                     disabled={
                                         !padresSeleccionados[nodo.id]
                                     }
+
                                     onClick={() =>
                                         agregarRelacion(
                                             padresSeleccionados[nodo.id],
@@ -1165,330 +1346,134 @@ function RedesBayesianas() {
 
                             </div>
 
-                            {/* Renombrar nodo */}
-                            <button
-                                type="button"
-                                className="botonRenombrar"
-                                onClick={() =>
-                                    renombrarNodo(nodo.id)
-                                }
-                            >
-                                Renombrar
-                            </button>
 
-                            {/* Eliminar nodo */}
-                            <button
-                                type="button"
-                                className="botonEliminar"
-                                onClick={() =>
-                                    eliminarNodo(nodo.id)
-                                }
-                            >
-                                Eliminar
-                            </button>
-
+                            <div className="nodo-acciones">
+                                <button
+                                    type="button"
+                                    className="botonRenombrar"
+                                    onClick={() => renombrarNodo(nodo.id)}
+                                >
+                                    Renombrar
+                                </button>
+                                <button
+                                    type="button"
+                                    className="botonEliminar"
+                                    onClick={() => eliminarNodo(nodo.id)}
+                                >
+                                    Eliminar
+                                </button>
+                            </div>
                         </div>
 
                     ))}
 
                 </div>
 
-                {/* Acciones de la red */}
-                <div className="accionesRed">
 
-                    <button
-                        type="button"
-                        onClick={validar}
-                    >
-                        Validar red
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={agregarNodo}
-                        disabled={
-                            redActual.nodos.length >= 10
-                        }
-                    >
-                        + Agregar nodo
-                    </button>
-
-
-
-                </div>
-
-                {/* Mensajes de la red */}
                 {mensaje && (
+
                     <p className="exito">
                         {mensaje}
                     </p>
+
                 )}
 
                 {error && (
+
                     <p className="error">
                         {error}
                     </p>
+
                 )}
 
             </section>
 
-                                    {/* Gestion JSON avanzada */}
-            <SelectorEjemplos onSeleccionarRed={cargarEjemplo} />
-            <GestorJson
-                red={redActual}
-                onImportar={importarRed}
-            />
-            {/* Editor grafico React Flow */}
-            <GrafoBayesiano
-                red={redActual}
-                onConectar={agregarRelacion}
-                onDesconectar={quitarRelacion}
-                onMoverNodos={moverNodos}
-            />
 
-                        {/* Personalizacion de estados */}
-            <EditorEstados
-                red={redActual}
-                onGuardar={guardarEstados}
-            />
-            {/* Editor de tablas CPT */}
-            <EditorCpt
-                red={redActual}
-                onGuardar={guardarCpt}
-            />
+            <div className="bayes-parametros" id="parametros-bayes">
+                <EditorEstados red={redActual} onGuardar={guardarEstados} />
+                <EditorCpt key={versionCpt} red={redActual} onGuardar={guardarCpt} />
+            </div>
 
-            {/* Panel de consulta probabilistica */}
-            <section className="panel">
-
-                <h2>Consulta probabilistica</h2>
-
-                <EditorConsultaConjunta
-                    red={redActual}
-                    consultas={consultas}
-                    evidencias={evidencias}
-                    onCambiarConsultas={cambiarConsultas}
-                />
-{/* Lista de evidencias */}
-                <div className="evidencias">
-
-                    <h3>Evidencias</h3>
-
-                    {evidencias.map((evidencia, indice) => {
-
-                        const nodoSeleccionado =
-                            redActual.nodos.find(
-                                nodo =>
-                                    nodo.id === evidencia.variable
-                            );
-
-                        return (
-
-                            <div
-                                className="campos"
-                                key={indice}
-                            >
-
-                                {/* Variable de evidencia */}
-                                <label>
-
-                                    Variable de evidencia
-
-                                    <select
-                                        value={evidencia.variable}
-                                        onChange={evento =>
-                                            cambiarVariableEvidencia(
-                                                indice,
-                                                evento.target.value
-                                            )
-                                        }
-                                    >
-
-                                        {redActual.nodos
-                                            .filter(nodo =>
-                                                !consultas.includes(nodo.id) &&
-                                                (
-                                                    nodo.id === evidencia.variable ||
-                                                    !evidencias.some(
-                                                        (otra, i) =>
-                                                            i !== indice &&
-                                                            otra.variable === nodo.id
-                                                    )
-                                                )
-                                            )
-                                            .map(nodo => (
-
-                                                <option
-                                                    key={nodo.id}
-                                                    value={nodo.id}
-                                                >
-                                                    {nodo.nombre}
-                                                </option>
-
-                                            ))}
-
-                                    </select>
-
-                                </label>
-
-                                {/* Estado de evidencia */}
-                                <label>
-
-                                    Estado de evidencia
-
-                                    <select
-                                        value={evidencia.estado}
-                                        onChange={evento =>
-                                            cambiarEstadoEvidencia(
-                                                indice,
-                                                evento.target.value
-                                            )
-                                        }
-                                    >
-
-                                        {nodoSeleccionado?.estados.map(
-                                            estado => (
-
-                                                <option
-                                                    key={estado}
-                                                    value={estado}
-                                                >
-                                                    {estado}
-                                                </option>
-
-                                            )
-                                        )}
-
-                                    </select>
-
-                                </label>
-
-                                {/* Eliminar evidencia */}
-                                <button
-                                    type="button"
-                                    className="botonEliminar"
-                                    onClick={() =>
-                                        eliminarEvidencia(indice)
-                                    }
-                                >
-                                    Quitar
-                                </button>
-
-                            </div>
-
-                        );
-                    })}
-
-                    {/* Agregar evidencia */}
-                    <button
-                        type="button"
-                        className="botonSecundario"
-                        onClick={agregarEvidencia}
-                    >
-                        + Agregar evidencia
-                    </button>
-
-                </div>
-
-                {/* Ejecutar consulta */}
-                <button
-                    type="button"
-                    onClick={calcular}
-                    disabled={cargando}
-                >
-                    {
-                        cargando
-                            ? 'Calculando...'
-                            : 'Calcular probabilidades'
-                    }
-                </button>
-
-                {error && (
-                    <p className="error">
-                        {error}
-                    </p>
-                )}
-
-            </section>
-
-            {/* Resultados de inferencia */}
-            {resultado && (
-
+            <div
+                id="consulta-bayes"
+                className={resultado ? 'bayes-consulta bayes-consulta-con-resultado' : 'bayes-consulta'}
+            >
                 <section className="panel">
-
-                    <h2>Resultados de inferencia</h2>
-
-                    <button
-                        type="button"
-                        onClick={() => window.print()}
-                    >
-                        Imprimir reporte / Guardar PDF
+                    <h2>Consulta probabilística</h2>
+                    <EditorConsultaConjunta
+                        red={redActual}
+                        consultas={consultas}
+                        evidencias={evidencias}
+                        onCambiarConsultas={cambiarConsultas}
+                        onCambiarEvidencias={actualizarEvidencias}
+                    />
+                    <button type="button" onClick={calcular} disabled={cargando}>
+                        {cargando ? 'Calculando...' : 'Calcular probabilidades'}
                     </button>
-
-                    {resultado.distribucion.map(
-                        (fila, indice) => (
-
-                            <div
-                                className="filaResultado"
-                                key={indice}
-                            >
-
-                                <span>
-                                    {
-                                        Object.entries(
-                                            fila.asignacion
-                                        )
-                                            .map(
-                                                ([variable, estado]) =>
-                                                    `${variable} = ${estado}`
-                                            )
-                                            .join(', ')
-                                    }
-                                </span>
-
-                                <strong>
-                                    {
-                                        (
-                                            fila.probabilidad * 100
-                                        ).toFixed(2)
-                                    }%
-                                </strong>
-
-                            </div>
-                        )
-                    )}
-
-                    <p>
-                        Probabilidad de evidencia:{' '}
-                        {
-                            resultado
-                                .probabilidad_evidencia
-                                .toFixed(6)
-                        }
-                    </p>
-
                 </section>
 
-            )}
+                {resultado && (
+                    <section className="panel bayes-resultados">
+                        <h2>Resultados de inferencia</h2>
+                        <div className="filasResultado">
+                            {resultado.distribucion.map((fila, indice) => (
+                                <div className="filaResultado" key={indice}>
+                                    <span>
+                                        {Object.entries(fila.asignacion)
+                                            .map(([variable, estado]) => variable + ' = ' + estado)
+                                            .join(', ')}
+                                    </span>
+                                    <strong>{(fila.probabilidad * 100).toFixed(2)}%</strong>
+                                    <div
+                                        className="barraResultado"
+                                        aria-hidden="true"
+                                        style={{ '--probabilidad': fila.probabilidad * 100 + '%' } as CSSProperties}
+                                    />
+                                </div>
+                            ))}
+                        </div>
 
-            <HistorialConsultas
-                registros={historial}
-                onRecuperar={recuperarConsulta}
-                onEliminar={eliminarRegistro}
-                onVaciar={vaciarHistorial}
-            />
+                        <p className="evidenciaResultado">
+                            Probabilidad de evidencia:{' '}
+                            <strong>{resultado.probabilidad_evidencia.toFixed(6)}</strong>
+                        </p>
 
+                        <details className="pi-desplegable">
+                            <summary>Mostrar procedimiento de eliminación de variables</summary>
+                            <ProcedimientoInferencia
+                                pasos={resultado.pasos ?? []}
+                                orden={resultado.orden_eliminacion}
+                            />
+                        </details>
+
+                        <button type="button" className="botonSecundario" onClick={() => window.print()}>
+                            Imprimir reporte / Guardar PDF
+                        </button>
+                    </section>
+                )}
+            </div>
+
+            <div id="historial-bayes">
+                <HistorialConsultas
+                    registros={historial}
+                    onRecuperar={recuperarConsulta}
+                    onEliminar={eliminarRegistro}
+                    onVaciar={vaciarHistorial}
+                />
+            </div>
+
+            {/* Reporte oculto en pantalla y visible al imprimir */}
             {resultado && (
+
                 <ReporteImpresion
                     red={redActual}
                     consultas={consultas}
-                    evidencias={Object.fromEntries(
-                        evidencias.map(item => [item.variable, item.estado])
-                    )}
+                    evidencias={evidencias}
                     resultado={resultado}
                 />
+
             )}
+
         </main>
     );
 }
-
-export default RedesBayesianas;

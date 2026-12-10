@@ -1,47 +1,70 @@
+
 import { useEffect, useState } from 'react';
 
 import type { RedBayes } from '../tipos/red';
+
 import './EditorConsultaConjunta.css';
 
+
+// Modos disponibles
 type ModoConsulta = 'individual' | 'conjunta';
 
-type Evidencia = {
-    variable: string;
-    estado: string;
-};
 
+// Propiedades recibidas desde App
 type Propiedades = {
     red: RedBayes;
+
     consultas: string[];
-    evidencias: Evidencia[];
-    onCambiarConsultas: (nuevas: string[]) => void;
+
+    evidencias: Record<string, string>;
+
+    onCambiarConsultas: (
+        nuevas: string[]
+    ) => void;
+
+    onCambiarEvidencias: (
+        nuevas: Record<string, string>
+    ) => void;
 };
 
+
+// Editor de consultas individuales y conjuntas
 export default function EditorConsultaConjunta({
     red,
     consultas,
     evidencias,
-    onCambiarConsultas
+    onCambiarConsultas,
+    onCambiarEvidencias
 }: Propiedades) {
 
+    // Modo inicial
     const [modo, setModo] = useState<ModoConsulta>(
-        consultas.length > 1 ? 'conjunta' : 'individual'
+        consultas.length > 1
+            ? 'conjunta'
+            : 'individual'
     );
 
+    // Mensaje de ayuda
     const [aviso, setAviso] = useState('');
 
-    // Reconocer una consulta conjunta al cargarla
+
+    // Adaptar modo cuando se recupera una consulta conjunta
     useEffect(() => {
+
         if (consultas.length > 1) {
             setModo('conjunta');
         }
+
     }, [consultas]);
 
-    // Cambiar de modo
+
+    // Cambiar entre individual y conjunta
     function cambiarModo(nuevoModo: ModoConsulta) {
+
         setModo(nuevoModo);
         setAviso('');
 
+        // En modo individual conservar solo una variable
         if (
             nuevoModo === 'individual' &&
             consultas.length > 1
@@ -50,189 +73,451 @@ export default function EditorConsultaConjunta({
         }
     }
 
-    // Agregar, quitar o reemplazar variables
-    function seleccionarVariable(id: string) {
+
+    // Seleccionar una variable
+    function seleccionarVariable(idNodo: string) {
+
         setAviso('');
 
+        // MODO INDIVIDUAL
+        // Siempre reemplaza la seleccion anterior
         if (modo === 'individual') {
-            onCambiarConsultas([id]);
-            return;
-        }
 
-        if (consultas.includes(id)) {
-            if (consultas.length === 1) {
-                setAviso(
-                    'Debe permanecer al menos una variable de consulta.'
-                );
+            if (
+                consultas.length === 1 &&
+                consultas[0] === idNodo
+            ) {
                 return;
             }
 
-            onCambiarConsultas(
-                consultas.filter(actual => actual !== id)
-            );
+            onCambiarConsultas([idNodo]);
             return;
         }
 
-        onCambiarConsultas([...consultas, id]);
+
+        // MODO CONJUNTO
+        const seleccionada = consultas.includes(idNodo);
+
+        if (seleccionada) {
+
+            // Mantener minimo una variable
+            if (consultas.length === 1) {
+
+                setAviso(
+                    'Debe quedar al menos una variable ' +
+                    'de consulta. Selecciona otra o ' +
+                    'cambia al modo individual.'
+                );
+
+                return;
+            }
+
+            // Quitar solamente la variable pulsada
+            const nuevas = consultas.filter(
+                id => id !== idNodo
+            );
+
+            onCambiarConsultas(nuevas);
+
+        } else {
+
+            // Agregar solamente la variable pulsada
+            onCambiarConsultas([
+                ...consultas,
+                idNodo
+            ]);
+        }
     }
 
-    // Elegir solamente una variable
-    function seleccionarSoloEsta(id: string) {
+
+    // Seleccionar exclusivamente una variable
+    function seleccionarSoloEsta(idNodo: string) {
+
         setModo('individual');
         setAviso('');
-        onCambiarConsultas([id]);
+
+        onCambiarConsultas([idNodo]);
     }
 
-    // Numero de filas que producira la distribucion
+
+    // Cambiar una evidencia
+    function cambiarEvidencia(
+        idNodo: string,
+        estado: string
+    ) {
+
+        const nuevas = {
+            ...evidencias
+        };
+
+        if (estado === '') {
+
+            delete nuevas[idNodo];
+
+        } else {
+
+            nuevas[idNodo] = estado;
+        }
+
+        onCambiarEvidencias(nuevas);
+    }
+
+
+    // Variables que pueden recibir evidencia
+    const variablesEvidencia = red.nodos.filter(
+        nodo => !consultas.includes(nodo.id)
+    );
+
+
+    // Calcular cantidad de resultados posibles
     const combinaciones = red.nodos
-        .filter(nodo => consultas.includes(nodo.id))
+        .filter(nodo =>
+            consultas.includes(nodo.id)
+        )
         .reduce(
-            (total, nodo) => total * nodo.estados.length,
+            (total, nodo) =>
+                total * nodo.estados.length,
             1
         );
 
-    const textoEvidencias = evidencias.map(item => {
-        const nodo = red.nodos.find(
-            actual => actual.id === item.variable
-        );
 
-        return `${nodo?.nombre ?? item.variable}=${item.estado}`;
-    }).join(', ');
+    // Construir expresion de consulta
+    const parteConsulta = consultas.join(', ');
 
-    const expresion = textoEvidencias
-        ? `P(${consultas.join(', ')} | ${evidencias.map(
-            item => `${item.variable}=${item.estado}`
-        ).join(', ')})`
-        : `P(${consultas.join(', ')})`;
+    const parteEvidencia = Object.entries(
+        evidencias
+    )
+        .filter(
+            ([id]) => !consultas.includes(id)
+        )
+        .map(
+            ([id, estado]) => `${id}=${estado}`
+        )
+        .join(', ');
+
+    const expresion = parteEvidencia
+        ? `P(${parteConsulta} | ${parteEvidencia})`
+        : `P(${parteConsulta})`;
+
 
     return (
+
         <div className="editorConsultaConjunta">
 
+            {/* Variables de consulta */}
             <fieldset className="ecc-grupo">
-                <legend>Variables de consulta</legend>
 
-                <p>
-                    Elige una variable para consulta individual,
-                    o varias para calcular una distribucion conjunta.
+                <legend>
+                    Variables de consulta
+                </legend>
+
+                <p className="ecc-descripcion">
+                    Elige una variable para una
+                    consulta individual o varias
+                    para una consulta conjunta.
                 </p>
 
+
+                {/* Cambiar modo de seleccion */}
                 <div className="ecc-modos">
+
                     <button
                         type="button"
+
                         className={
                             modo === 'individual'
-                                ? 'ecc-modo ecc-activo'
+                                ? 'ecc-modo ecc-modoActivo'
                                 : 'ecc-modo'
                         }
-                        aria-pressed={modo === 'individual'}
-                        onClick={() => cambiarModo('individual')}
+
+                        aria-pressed={
+                            modo === 'individual'
+                        }
+
+                        onClick={() =>
+                            cambiarModo('individual')
+                        }
                     >
                         Individual
                     </button>
 
+
                     <button
                         type="button"
+
                         className={
                             modo === 'conjunta'
-                                ? 'ecc-modo ecc-activo'
+                                ? 'ecc-modo ecc-modoActivo'
                                 : 'ecc-modo'
                         }
-                        aria-pressed={modo === 'conjunta'}
-                        onClick={() => cambiarModo('conjunta')}
+
+                        aria-pressed={
+                            modo === 'conjunta'
+                        }
+
+                        onClick={() =>
+                            cambiarModo('conjunta')
+                        }
                     >
                         Conjunta
                     </button>
+
                 </div>
 
-                <p className="ecc-instruccion">
+
+                {/* Explicar el modo activo */}
+                <p className="ecc-ayudaModo">
+
                     {modo === 'individual'
-                        ? 'Selecciona la variable que deseas consultar.'
-                        : 'Pulsa las variables para agregarlas o quitarlas.'}
+                        ? 'Al elegir una variable, reemplaza la anterior.'
+                        : 'Puedes agregar o quitar variables haciendo clic.'}
+
                 </p>
 
-                <div className="ecc-variables">
+
+                {/* Mostrar seleccion actual */}
+                <div className="ecc-seleccionActual">
+
+                    <strong>
+                        Seleccionadas:
+                    </strong>
+
+                    <span>
+                        {consultas.join(', ')}
+                    </span>
+
+                </div>
+
+
+                {/* Aviso de seleccion */}
+                {aviso && (
+
+                    <p className="ecc-aviso">
+                        {aviso}
+                    </p>
+
+                )}
+
+
+                {/* Variables disponibles */}
+                <div className="ecc-opcionesConsulta">
+
                     {red.nodos.map(nodo => {
+
+                        // Comprobar exclusivamente este nodo
                         const seleccionada =
                             consultas.includes(nodo.id);
 
                         return (
+
                             <div
                                 key={nodo.id}
+
                                 className={
                                     seleccionada
-                                        ? 'ecc-tarjeta ecc-seleccionada'
+                                        ? 'ecc-tarjeta ecc-tarjetaSeleccionada'
                                         : 'ecc-tarjeta'
                                 }
                             >
+
+                                {/* Seleccionar variable */}
                                 <button
                                     type="button"
-                                    className="ecc-variable"
+
+                                    className={
+                                        seleccionada
+                                            ? 'ecc-variable ecc-variableActiva'
+                                            : 'ecc-variable'
+                                    }
+
                                     aria-pressed={seleccionada}
+
                                     onClick={() =>
                                         seleccionarVariable(nodo.id)
                                     }
                                 >
-                                    <span>
-                                        {seleccionada ? '\u2713' : '+'}
+
+                                    <span className="ecc-indicador">
+                                        {seleccionada ? '✓' : '+'}
                                     </span>
 
-                                    {nodo.nombre} ({nodo.id})
+                                    <span className="ecc-nombre">
+
+                                        {nodo.nombre}
+
+                                        {' '}
+
+                                        ({nodo.id})
+
+                                    </span>
+
                                 </button>
 
+
+                                {/* Elegir solo este nodo */}
                                 <button
                                     type="button"
+
                                     className="ecc-solo"
+
+                                    title={
+                                        `Consultar solamente ${nodo.nombre}`
+                                    }
+
                                     onClick={() =>
                                         seleccionarSoloEsta(nodo.id)
                                     }
-                                    title="Consultar solo esta variable"
                                 >
                                     Solo esta
                                 </button>
+
                             </div>
+
                         );
                     })}
+
                 </div>
 
-                {aviso && (
-                    <p className="ecc-aviso" role="alert">
-                        {aviso}
+            </fieldset>
+
+
+            {/* Evidencias observadas */}
+            <fieldset className="ecc-grupo">
+
+                <legend>
+                    Evidencias observadas
+                </legend>
+
+                <p className="ecc-descripcion">
+                    Selecciona los estados observados
+                    de las variables que no forman
+                    parte de la consulta.
+                </p>
+
+
+                {variablesEvidencia.length === 0 ? (
+
+                    <p className="ecc-descripcion">
+                        Todas las variables forman
+                        parte de la consulta.
                     </p>
+
+                ) : (
+
+                    <div className="ecc-opcionesEvidencia">
+
+                        {variablesEvidencia.map(nodo => (
+
+                            <label
+                                key={nodo.id}
+                                className="ecc-evidencia"
+                            >
+
+                                <span>
+
+                                    {nodo.nombre}
+
+                                    {' '}
+
+                                    ({nodo.id})
+
+                                </span>
+
+
+                                <select
+                                    value={
+                                        evidencias[nodo.id] ?? ''
+                                    }
+
+                                    onChange={evento =>
+                                        cambiarEvidencia(
+                                            nodo.id,
+                                            evento.target.value
+                                        )
+                                    }
+                                >
+
+                                    <option value="">
+                                        Sin evidencia
+                                    </option>
+
+
+                                    {nodo.estados.map(
+                                        estado => (
+
+                                            <option
+                                                key={estado}
+                                                value={estado}
+                                            >
+                                                {estado}
+                                            </option>
+
+                                        )
+                                    )}
+
+                                </select>
+
+                            </label>
+
+                        ))}
+
+                    </div>
+
                 )}
 
             </fieldset>
 
+
+            {/* Resumen de consulta */}
             <div className="ecc-resumen">
-                <h3>Consulta preparada</h3>
 
-                <p>
-                    <strong>Variables:</strong>{' '}
-                    {consultas.join(', ')}
-                </p>
-
-                <p>
-                    <strong>Evidencias:</strong>{' '}
-                    {textoEvidencias || 'Ninguna'}
-                </p>
+                <h3>
+                    Consulta actual
+                </h3>
 
                 <p className="ecc-expresion">
                     {expresion}
                 </p>
 
                 <p>
-                    Combinaciones posibles: {combinaciones}
+                    <strong>
+                        Tipo:
+                    </strong>{' '}
+
+                    {consultas.length === 1
+                        ? 'Individual'
+                        : 'Conjunta'}
                 </p>
 
-                {combinaciones > 32 && (
-                    <p className="ecc-aviso">
-                        Esta consulta producira una tabla extensa.
+                <p>
+                    <strong>
+                        Variables seleccionadas:
+                    </strong>{' '}
+
+                    {consultas.length}
+                </p>
+
+                <p>
+                    <strong>
+                        Combinaciones posibles:
+                    </strong>{' '}
+
+                    {combinaciones}
+                </p>
+
+
+                {combinaciones > 128 && (
+
+                    <p className="ecc-advertencia">
+
+                        La consulta puede generar
+                        una tabla extensa.
+                        Considera reducir las variables.
+
                     </p>
+
                 )}
 
-                <p className="ecc-instruccion">
-                    Configura las evidencias en el panel
-                    situado debajo de este selector.
-                </p>
             </div>
 
         </div>

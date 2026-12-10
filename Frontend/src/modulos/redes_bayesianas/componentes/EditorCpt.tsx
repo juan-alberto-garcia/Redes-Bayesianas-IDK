@@ -1,10 +1,10 @@
 
-
 import { useEffect, useState } from 'react';
 import type {
     RedBayes,
     FilaProbabilidad
 } from '../tipos/red';
+import './EditorCpt.css';
 
 
 // Datos que recibe el editor

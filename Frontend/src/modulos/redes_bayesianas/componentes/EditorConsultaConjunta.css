@@ -1,144 +1,221 @@
 .editorConsultaConjunta {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin: 16px 0;
+    display: grid;
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.ecc-grupo {
     min-width: 0;
+    margin: 0;
+    padding: 14px;
+    background: var(--superficie-control);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-control);
 }
 
-.editorConsultaConjunta .ecc-grupo {
-    min-width: 0;
-    padding: 18px;
-    border: 1px solid #475569;
-    border-radius: 10px;
-    background: #1e293b;
+.ecc-grupo legend {
+    padding: 0 6px;
+    color: var(--texto);
+    font-weight: 650;
 }
 
-.editorConsultaConjunta legend {
-    padding: 0 8px;
-    color: #f8fafc;
-    font-weight: 700;
+.editorConsultaConjunta :is(.ecc-descripcion, .ecc-ayudaModo) {
+    margin: 0 0 12px;
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
 }
 
-.editorConsultaConjunta .ecc-modos {
+.ecc-modos {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin: 16px 0;
+    gap: 6px;
+    margin-bottom: 8px;
 }
 
 .editorConsultaConjunta .ecc-modo {
-    padding: 10px 18px;
-    border: 1px solid #475569;
-    border-radius: 8px;
-    background: #0f172a;
-    color: #f8fafc;
-    cursor: pointer;
+    padding: 8px 12px;
+    color: var(--texto-secundario);
+    background: var(--superficie-elevada);
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
 }
 
-.editorConsultaConjunta .ecc-activo {
-    background: #be123c;
-    border-color: #fb7185;
-    color: #ffffff;
+.editorConsultaConjunta .ecc-modoActivo,
+.editorConsultaConjunta .ecc-modo:hover {
+    color: var(--texto);
+    background: var(--acento-tenue);
+    border-color: var(--acento);
 }
 
-.editorConsultaConjunta .ecc-instruccion {
-    color: #cbd5e1;
-    font-size: 13px;
-}
-
-.editorConsultaConjunta .ecc-variables {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-    gap: 12px;
-    margin-top: 14px;
-}
-
-.editorConsultaConjunta .ecc-tarjeta {
+.ecc-seleccionActual {
     display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    color: var(--texto-secundario);
+    background: var(--superficie-elevada);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-control);
+    font-size: 0.875rem;
+}
+
+.ecc-seleccionActual span {
+    color: var(--texto);
+    font-weight: 650;
+}
+
+.editorConsultaConjunta .ecc-aviso {
+    padding: 8px 10px;
+    color: var(--advertencia);
+    background: #2b2217;
+    border-inline-start: 2px solid #e0a458;
+    border-radius: var(--radio-control);
+    font-size: 0.8125rem;
+}
+
+.ecc-opcionesConsulta,
+.ecc-opcionesEvidencia {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 8px;
+}
+
+.ecc-tarjeta {
+    display: flex;
+    align-items: stretch;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid #475569;
-    border-radius: 8px;
-    background: #0f172a;
+    background: var(--superficie);
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
 }
 
-.editorConsultaConjunta .ecc-seleccionada {
-    border-color: #e11d48;
-    background: #321722;
+.ecc-tarjetaSeleccionada {
+    background: var(--acento-tenue);
+    border-color: var(--acento);
 }
 
 .editorConsultaConjunta .ecc-variable {
     display: flex;
-    align-items: center;
     flex: 1;
+    align-items: center;
+    gap: 8px;
     min-width: 0;
-    gap: 9px;
-    padding: 12px;
+    padding: 8px 10px;
+    color: var(--texto);
+    background: transparent;
     border: 0;
     border-radius: 0;
-    background: transparent;
-    color: #f8fafc;
-    cursor: pointer;
     text-align: left;
+    font-size: 0.875rem;
+    font-weight: 550;
+}
+
+.editorConsultaConjunta .ecc-variable:hover {
+    background: var(--superficie-elevada);
+}
+
+.ecc-indicador {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: var(--texto-secundario);
+    background: var(--superficie-control);
+    border: 1px solid var(--borde-control);
+    border-radius: 5px;
+    font-size: 0.875rem;
+    line-height: 1;
+}
+
+.ecc-variableActiva .ecc-indicador {
+    color: #fff;
+    background: var(--acento-interactivo);
+    border-color: var(--acento-interactivo);
+}
+
+.ecc-nombre {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .editorConsultaConjunta .ecc-solo {
     flex-shrink: 0;
-    padding: 8px;
+    padding: 7px 9px;
+    color: var(--texto-secundario);
+    background: var(--superficie-elevada);
     border: 0;
-    border-left: 1px solid #475569;
     border-radius: 0;
-    background: #252b38;
-    color: #f8fafc;
-    cursor: pointer;
-    font-size: 12px;
+    border-inline-start: 1px solid var(--borde-control);
+    font-size: 0.75rem;
 }
 
-.editorConsultaConjunta .ecc-variable:hover,
 .editorConsultaConjunta .ecc-solo:hover {
-    background: #475569;
+    color: var(--texto);
+    background: var(--acento-tenue);
 }
 
 .editorConsultaConjunta button:focus-visible {
-    outline: 2px solid #f8fafc;
+    outline: 2px solid var(--enfoque);
     outline-offset: -3px;
 }
 
-.editorConsultaConjunta .ecc-resumen {
-    padding: 16px;
-    border: 1px solid #475569;
-    border-radius: 10px;
-    background: #1e293b;
+.ecc-evidencia {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    padding: 9px 11px;
+    color: var(--texto);
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-control);
+    font-size: 0.875rem;
 }
 
-.editorConsultaConjunta .ecc-resumen h3 {
-    margin-top: 0;
-    color: #f8fafc;
+.ecc-evidencia select {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    color: var(--texto);
+    background: var(--superficie-control);
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
+    color-scheme: dark;
 }
 
-.editorConsultaConjunta .ecc-expresion {
-    color: #4ade80;
-    font-size: 17px;
-    font-weight: 700;
+.ecc-resumen {
+    padding: 12px 14px;
+    background: var(--superficie-elevada);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-control);
+}
+
+.ecc-resumen h3 {
+    margin: 0 0 6px;
+    color: var(--texto);
+    font-size: 1rem;
+}
+
+.ecc-resumen p {
+    margin: 4px 0;
+    color: var(--texto-secundario);
+}
+
+.ecc-resumen strong {
+    color: var(--texto);
+}
+
+.ecc-resumen .ecc-expresion {
+    color: var(--texto);
+    font-family: var(--fuente-mono);
+    font-size: 0.875rem;
     overflow-wrap: anywhere;
 }
 
-.editorConsultaConjunta .ecc-aviso {
-    padding: 10px;
-    border: 1px solid #b45309;
-    border-radius: 8px;
-    background: #422006;
-    color: #fde68a;
-}
-
-@media (max-width: 640px) {
-    .editorConsultaConjunta .ecc-grupo {
-        padding: 12px;
-    }
-
-    .editorConsultaConjunta .ecc-variables {
-        grid-template-columns: 1fr;
-    }
+.ecc-resumen .ecc-advertencia {
+    color: var(--advertencia);
+    font-size: 0.8125rem;
 }

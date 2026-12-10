@@ -7,9 +7,10 @@ import type {
     NodoBayes,
     FilaProbabilidad
 } from '../tipos/red';
+import './GestorJson.css';
 
 
-// Datos recibidos desde RedesBayesianas
+// Datos recibidos desde App
 type Propiedades = {
     red: RedBayes;
     onImportar: (nuevaRed: RedBayes) => Promise<void>;
@@ -85,7 +86,7 @@ function validarRedJson(datos: unknown): RedBayes {
             // Estados
             if (
                 !Array.isArray(dato.estados) ||
-                dato.estados.length < 2 || dato.estados.length > 6 ||
+                dato.estados.length < 2 ||
                 !dato.estados.every(
                     (estado: unknown) =>
                         typeof estado === 'string' &&
@@ -485,7 +486,7 @@ export default function GestorJson({
 
             const datos: unknown = JSON.parse(contenido);
 
-            // Comprobar la red antes de modificar RedesBayesianas
+            // Comprobar la red antes de modificar App
             const redImportada = validarRedJson(datos);
 
             const confirmar = window.confirm(
@@ -518,44 +519,34 @@ export default function GestorJson({
 
     return (
 
-        <section className="panel">
-
-            <h2>Guardar y cargar red</h2>
-
-            <p>
-                Exporta tu red bayesiana a JSON o carga
-                una red guardada anteriormente.
-                Se conservaran los nodos, relaciones,
-                posiciones y tablas CPT.
-            </p>
-
-            <div className="accionesRed">
-
-                <button
-                    type="button"
-                    onClick={exportarJson}
-                >
-                    Exportar JSON
-                </button>
-
-                <button
-                    type="button"
-                    className="botonSecundario"
-                    onClick={() => {
-                        archivoRef.current?.click();
-                    }}
-                >
-                    Importar JSON
-                </button>
-
-                <input
-                    ref={archivoRef}
-                    type="file"
-                    accept=".json,application/json"
-                    onChange={importarJson}
-                    style={{ display: 'none' }}
-                />
-
+        <section className="panel gestorJson">
+            <div className="gestorJsonEncabezado">
+                <div>
+                    <h2>Guardar y cargar red</h2>
+                    <p>El archivo JSON conserva los nodos, las relaciones, las posiciones y las tablas CPT.</p>
+                </div>
+                <div className="gestorJsonAcciones">
+                    <button
+                        type="button"
+                        onClick={exportarJson}
+                    >
+                        Exportar JSON
+                    </button>
+                    <button
+                        type="button"
+                        className="botonSecundario"
+                        onClick={() => archivoRef.current?.click()}
+                    >
+                        Importar JSON
+                    </button>
+                    <input
+                        ref={archivoRef}
+                        type="file"
+                        accept=".json,application/json"
+                        onChange={importarJson}
+                        hidden
+                    />
+                </div>
             </div>
 
             {mensaje && (

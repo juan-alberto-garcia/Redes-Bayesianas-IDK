@@ -13,7 +13,7 @@ type ResultadoGuardado = {
 };
 
 
-// Propiedades recibidas desde RedesBayesianas
+// Propiedades recibidas desde App
 type Propiedades = {
     red: RedBayes;
 
@@ -147,7 +147,7 @@ export default function EditorEstados({
             return;
         }
 
-        // Solicitar actualizacion a RedesBayesianas
+        // Solicitar actualizacion a App
         const resultado = onGuardar(
             nodo.id,
             estados

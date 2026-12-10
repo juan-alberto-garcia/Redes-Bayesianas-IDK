@@ -1,87 +1,76 @@
-
-/* Editor de estados */
 .editorEstados {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    display: grid;
+    gap: 12px;
 }
 
-/* Campos del formulario */
-.campoEstados {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.editorEstados h2,
+.editorEstados > p {
+    margin: 0;
+}
 
-    max-width: 600px;
+.campoEstados {
+    display: grid;
+    gap: 7px;
+    width: min(100%, 38rem);
+    color: var(--texto);
+    font-size: 0.875rem;
+    font-weight: 550;
 }
 
 .campoEstados select,
 .campoEstados textarea {
     width: 100%;
-    box-sizing: border-box;
-
-    padding: 12px 14px;
-
-    color: #f8fafc;
-    background: #252b38;
-
-    border: 1px solid #64748b;
-    border-radius: 8px;
-
-    font-size: 15px;
-    font-family: inherit;
-
+    padding: 9px 11px;
+    color: var(--texto);
+    background: var(--superficie-control);
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
+    font: inherit;
     color-scheme: dark;
 }
 
 .campoEstados textarea {
-    min-height: 130px;
+    min-height: 105px;
     resize: vertical;
+    font-family: var(--fuente-mono);
+    font-weight: 400;
     line-height: 1.6;
 }
 
-.campoEstados select:focus,
-.campoEstados textarea:focus {
-    outline: none;
-    border-color: #fb7185;
+.campoEstados :is(select, textarea):focus-visible {
+    outline: 2px solid var(--enfoque);
+    outline-offset: 2px;
 }
 
-/* Instrucciones */
-.ayudaEstados {
-    margin: 0;
-    color: #a9b9d2;
-    font-size: 13px;
+.editorEstados .ayudaEstados {
+    color: var(--texto-tenue);
+    font-size: 0.8125rem;
 }
 
-/* Advertencia */
 .avisoEstados {
-    padding: 16px;
-    background: #27202a;
-    border: 1px solid #854d59;
-    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--acento-tenue);
+    border: 1px solid var(--borde-control);
+    border-inline-start: 2px solid var(--acento);
+    border-radius: var(--radio-control);
 }
 
 .avisoEstados strong {
-    color: #fda4af;
+    color: var(--enfoque);
 }
 
 .avisoEstados p {
-    margin: 8px 0 0;
-    color: #e2e8f0;
-    font-size: 14px;
+    margin: 4px 0 0;
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
 }
 
-/* Boton guardar */
 .editorEstados > button {
-    align-self: flex-start;
+    justify-self: start;
 }
 
-@media (max-width: 640px) {
-    .campoEstados {
-        max-width: 100%;
-    }
-
+@media (max-width: 480px) {
     .editorEstados > button {
-        width: 100%;
+        justify-self: stretch;
     }
 }

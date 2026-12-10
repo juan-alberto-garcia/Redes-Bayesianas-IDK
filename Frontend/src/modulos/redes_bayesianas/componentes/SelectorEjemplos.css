@@ -1,103 +1,80 @@
-
-/* Catalogo de redes */
 .catalogoEjemplos {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    display: grid;
+    gap: 12px;
 }
 
-/* Selector de ejemplos */
-.selectorEjemplos {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.catalogoEjemplos h2,
+.catalogoEjemplos > p {
+    margin: 0;
+}
 
-    width: 100%;
-    max-width: 600px;
+.selectorEjemplos {
+    display: grid;
+    gap: 6px;
+    width: min(100%, 38rem);
+    color: var(--texto);
+    font-size: 0.875rem;
 }
 
 .selectorEjemplos select {
     width: 100%;
-    box-sizing: border-box;
-
-    padding: 12px 14px;
-
-    color: #f8fafc;
-    background: #252b38;
-
-    border: 1px solid #64748b;
-    border-radius: 8px;
-
-    font-family: inherit;
-    font-size: 15px;
-
+    min-width: 0;
+    padding: 9px 11px;
+    color: var(--texto);
+    background: var(--superficie-control);
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
     color-scheme: dark;
 }
 
-.selectorEjemplos select:focus {
-    outline: none;
-    border-color: #fb7185;
+.selectorEjemplos select:focus-visible {
+    outline: 2px solid var(--enfoque);
+    outline-offset: 2px;
 }
 
-/* Informacion de la red */
 .detallesEjemplo {
-    padding: 18px;
-
-    background: #1e293b;
-
-    border: 1px solid #475569;
-    border-radius: 10px;
+    padding: 14px;
+    background: var(--superficie-control);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-control);
 }
 
 .detallesEjemplo h3 {
-    margin: 0 0 12px;
-
-    color: #f8fafc;
-    font-size: 19px;
+    margin: 0 0 6px;
+    color: var(--texto);
+    font-size: 1rem;
 }
 
 .detallesEjemplo p {
-    margin: 8px 0;
-
-    color: #cbd5e1;
-    line-height: 1.6;
+    margin: 4px 0;
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
+    line-height: 1.55;
 }
 
 .detallesEjemplo strong {
-    color: #f8fafc;
+    color: var(--texto);
 }
 
-/* Referencia de los ejercicios oficiales */
 .referenciaEjemplo {
-    margin-top: 16px;
-    padding-top: 12px;
-
-    border-top: 1px solid #475569;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--borde);
 }
 
 .resultadoReferencia {
-    color: #4ade80;
-    font-weight: 700;
-    font-size: 17px;
+    color: var(--texto);
+    font-family: var(--fuente-mono);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Boton cargar */
 .catalogoEjemplos > button {
-    align-self: flex-start;
+    justify-self: start;
 }
 
-/* Pantallas pequenas */
-@media (max-width: 640px) {
-
-    .selectorEjemplos {
-        max-width: 100%;
-    }
-
+@media (max-width: 480px) {
     .catalogoEjemplos > button {
-        width: 100%;
-    }
-
-    .detallesEjemplo {
-        padding: 14px;
+        justify-self: stretch;
     }
 }

@@ -1,95 +1,258 @@
-/* Panel del editor */
+.editorGrafo {
+    display: grid;
+    gap: 16px;
+}
 
-.panelGrafo {
+.encabezadoGrafo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.encabezadoGrafo > div {
+    flex: 1 1 20rem;
     min-width: 0;
 }
 
-/* Area del grafo */
+.editorGrafo .encabezadoGrafo h2,
+.editorGrafo .encabezadoGrafo p {
+    margin: 0;
+}
+
+.editorGrafo .encabezadoGrafo p {
+    margin-top: 6px;
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.resumenGrafo {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.resumenGrafo div {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.resumenGrafo dt {
+    color: var(--texto-tenue);
+    font-size: 0.75rem;
+}
+
+.resumenGrafo dd {
+    order: -1;
+    margin: 0;
+    color: var(--texto);
+    font-family: var(--fuente-mono);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
 
 .lienzoGrafo {
-    width: 100%;
-    height: 460px;
-    min-height: 320px;
+    height: clamp(340px, 45vw, 460px);
+    min-width: 0;
     overflow: hidden;
-
-    border: 1px solid #394252;
+    border: 1px solid var(--borde);
     border-radius: 12px;
-
-    background: #111827;
+    background: var(--superficie-control);
 }
 
-/* Apariencia de los nodos */
+.lienzoGrafo .react-flow {
+    --xy-background-pattern-color: #3d3d45;
+    --xy-connectionline-stroke: var(--acento);
+    --xy-connectionline-stroke-width: 2;
+    --xy-edge-stroke: var(--acento);
+    --xy-edge-stroke-selected: var(--enfoque);
+    --xy-node-boxshadow-hover: 0 6px 20px #0005;
+    --xy-node-boxshadow-selected: 0 0 0 3px var(--acento-tenue);
+    --xy-controls-box-shadow: 0 3px 12px #0005;
+    --xy-controls-button-background-color: var(--superficie);
+    --xy-controls-button-background-color-hover: var(--superficie-elevada);
+    --xy-controls-button-border-color: var(--borde);
+    --xy-controls-button-color: var(--texto-secundario);
+    --xy-controls-button-color-hover: var(--texto);
+}
 
 .lienzoGrafo .react-flow__node-default {
-    min-width: 140px;
-    padding: 14px 18px;
-
-    color: #f8fafc;
-    background: #1e293b;
-
-    border: 1px solid #e11d48;
-    border-radius: 10px;
-
-    font-size: 14px;
-    font-weight: 600;
-
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    width: 150px;
+    padding: 9px 13px;
+    color: var(--texto);
+    background: var(--superficie-elevada);
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
+    text-align: left;
 }
 
-/* Nodo seleccionado */
-
-.lienzoGrafo .react-flow__node-default.selected {
-    border: 2px solid #fb7185;
-
-    box-shadow:
-        0 0 0 3px rgba(225, 29, 72, 0.25);
+.lienzoGrafo .react-flow__node-default.selectable:hover {
+    border-color: var(--texto-tenue);
 }
 
-/* Conectores */
+.lienzoGrafo .react-flow__node-default.selectable.selected {
+    border-color: var(--acento);
+    background: var(--acento-tenue);
+}
+
+.lienzoGrafo .react-flow__node-default.selectable:focus-visible {
+    outline: 2px solid var(--enfoque);
+    outline-offset: 3px;
+}
+
+.etiquetaNodoGrafo {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.etiquetaNodoGrafo > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.etiquetaNodoGrafo strong {
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.etiquetaNodoGrafo small {
+    color: var(--texto-secundario);
+    font-family: var(--fuente-mono);
+    font-size: 0.6875rem;
+}
 
 .lienzoGrafo .react-flow__handle {
-    width: 11px;
-    height: 11px;
-
-    background: #e11d48;
-    border: 2px solid #f8fafc;
+    width: 10px;
+    height: 10px;
+    background: var(--acento);
+    border: 2px solid var(--superficie-control);
 }
 
-/* Controles del grafo */
-
-.lienzoGrafo .react-flow__controls button {
-    color: #e2e8f0;
-    background: #1e293b;
-    border-bottom-color: #475569;
+.lienzoGrafo .react-flow__handle-left {
+    background: var(--texto-secundario);
 }
 
-.lienzoGrafo .react-flow__controls button:hover {
-    background: #334155;
+.lienzoGrafo .react-flow__edge:hover .react-flow__edge-path {
+    stroke: var(--enfoque);
 }
 
-.lienzoGrafo .react-flow__controls svg {
-    fill: currentColor;
+.lienzoGrafo .react-flow__controls {
+    margin: 12px;
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
 }
 
-/* Mapa del grafo */
+.lienzoGrafo .react-flow__controls-button {
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    border-radius: 0;
+}
+
+.lienzoGrafo .react-flow__controls-button:first-child {
+    border-radius: calc(var(--radio-control) - 1px) 0 0 calc(var(--radio-control) - 1px);
+}
+
+.lienzoGrafo .react-flow__controls-button:last-child {
+    border-radius: 0 calc(var(--radio-control) - 1px) calc(var(--radio-control) - 1px) 0;
+}
+
+.lienzoGrafo .react-flow__controls-button:focus-visible {
+    outline: 2px solid var(--enfoque);
+    outline-offset: -3px;
+}
 
 .lienzoGrafo .react-flow__minimap {
-    background: #1e293b;
-    border: 1px solid #475569;
-    border-radius: 6px;
+    margin: 12px 12px 22px;
+    overflow: hidden;
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
 }
 
-/* Informacion seleccionada */
-
-.detalleNodoGrafo {
-    margin-top: 12px;
-    font-size: 14px;
+.pieGrafo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 20px;
 }
 
-/* Pantallas pequenas */
+.leyendaGrafo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 0;
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    list-style: none;
+}
+
+.leyendaGrafo li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.marcaPuertoGrafo {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--texto-secundario);
+}
+
+.marcaSalidaGrafo {
+    background: var(--acento);
+}
+
+.marcaRelacionGrafo {
+    color: var(--acento);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.editorGrafo .detalleNodoGrafo {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
+}
+
+.detalleNodoGrafo strong {
+    color: var(--texto);
+}
 
 @media (max-width: 640px) {
     .lienzoGrafo {
-        height: 380px;
+        height: 320px;
+    }
+
+    .lienzoGrafo .react-flow__controls {
+        margin: 8px;
+    }
+
+    .lienzoGrafo .react-flow__minimap {
+        margin: 8px 8px 19px;
+        transform: scale(0.66);
+        transform-origin: bottom right;
+    }
+
+    .etiquetaNodoGrafo strong {
+        font-size: 1rem;
+    }
+
+    .etiquetaNodoGrafo small {
+        font-size: 0.75rem;
+    }
+
+    .lienzoGrafo .react-flow__controls-button {
+        width: 40px;
+        height: 40px;
     }
 }
