@@ -57,7 +57,7 @@ También se comprobó que el verificador detecta los errores de estructura y evi
 
 Los detalles numéricos se encuentran en `RESULTADOS_PRUEBAS.md`.
 
-El verificador se mantiene separado de los módulos de la aplicación principal, ubicados en `servidor/aplicacion`.
+El verificador se mantiene separado del motor bayesiano de la aplicación principal, ubicado en `Backend/aplicacion/redes_bayesianas/`. En la etapa original la ruta era `servidor/aplicacion`.
 
 Esta separación permite conservar dos implementaciones independientes y facilitar la comparación de resultados. El verificador no reemplaza el motor matemático de la aplicación principal.
 

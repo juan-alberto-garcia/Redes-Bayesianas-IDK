@@ -49,29 +49,36 @@ Redes-Bayesianas-IDK/
 ├── Backend/
 │   ├── aplicacion/
 │   │   ├── main.py
-│   │   ├── modelos.py
-│   │   ├── validacion.py
-│   │   ├── factores.py
-│   │   └── inferencia.py
+│   │   ├── redes_bayesianas/
+│   │   └── hmm/
 │   ├── pruebas/
+│   │   ├── redes_bayesianas/
+│   │   ├── hmm/
+│   │   └── integracion/
 │   ├── requirements.txt
 │   └── Dockerfile
 ├── Frontend/
 │   ├── src/
-│   │   ├── componentes/
-│   │   ├── ejemplos/
+│   │   ├── App.tsx
 │   │   ├── servicios/
-│   │   ├── tipos/
-│   │   └── App.tsx
+│   │   └── modulos/
+│   │       ├── redes_bayesianas/
+│   │       └── hmm/
 │   ├── package.json
 │   └── vite.config.ts
 ├── documentacion/
-│   ├── migracion.md
-│   ├── pruebas.md
-│   └── contribuciones.md
+│   ├── README.md
+│   ├── redes_bayesianas/
+│   ├── hmm/
+│   ├── arquitectura/
+│   ├── pruebas/
+│   └── entregables/
+├── verificador_independiente/
 ├── compose.yaml
 └── README.md
 ```
+
+La Parte 1 reorganiza los módulos de Redes Bayesianas alrededor de `Backend/aplicacion/main.py` y `Frontend/src/App.tsx`. La Parte 2 comparte este proyecto. Su estructura está preparada y la propuesta de algoritmos de Francisco Rafael Hurtado Guzmán sigue en revisión. [PR #7](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/7)
 
 ## Requisitos
 
@@ -279,14 +286,7 @@ Los resultados y limitaciones están documentados en:
 
 ## Documentación
 
-El repositorio incluye:
-
-- `documentacion/migracion.md`: bitácora de integración.
-- `documentacion/pruebas.md`: registro de pruebas.
-- `documentacion/contribuciones.md`: aportaciones del equipo.
-
-
-Para la entrega académica también preparamos el manual de usuario y la memoria técnica en PDF.
+Los índices reúnen la arquitectura, el estado de cada módulo, las pruebas y los entregables. [Índice de documentación](documentacion/README.md)
 
 ## Integrantes y contribuciones
 
@@ -298,7 +298,7 @@ Para la entrega académica también preparamos el manual de usuario y la memoria
 
 **Francisco:** Validador independiente del backend, revisión y limpieza de archivos del proyecto, con contribuciones registradas en GitHub.
 
-Para más información consultamos `documentacion/contribuciones.md` y el historial del repositorio.
+El registro y el historial describen las contribuciones de la Parte 1. [Contribuciones de la entrega original](documentacion/contibuciones.md)
 
 ## Relación con Vercel
 

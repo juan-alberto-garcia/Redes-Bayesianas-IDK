@@ -1,6 +1,6 @@
 from itertools import product
 from math import isfinite, isclose
-from aplicacion.modelos import RedBayes
+from .modelos import RedBayes
 
 #Verificar si una red cumple con las reglas necesarias
 def validarRed(red:RedBayes)->bool:

@@ -1,7 +1,7 @@
 
 import unittest
-from aplicacion.validacion import validarRed
-from test_modelos import redPrueba
+from aplicacion.redes_bayesianas.validacion import validarRed
+from pruebas.redes_bayesianas.test_modelos import redPrueba
 
 
 class PruebasValidacion(unittest.TestCase):

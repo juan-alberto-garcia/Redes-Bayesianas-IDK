@@ -1,10 +1,10 @@
 
 import unittest
 
-from aplicacion.factores import (Factor, crearFactor, reducirFactor, multiplicarFactores, sumarVariable, normalizarFactor
+from aplicacion.redes_bayesianas.factores import (Factor, crearFactor, reducirFactor, multiplicarFactores, sumarVariable, normalizarFactor
 )
 
-from test_modelos import redPrueba
+from pruebas.redes_bayesianas.test_modelos import redPrueba
 
 
 class PruebasFactores(unittest.TestCase):

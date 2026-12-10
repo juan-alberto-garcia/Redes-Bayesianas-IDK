@@ -8,8 +8,8 @@ import type {
 
 
 // Logotipos institucionales
-import logoFie from '../assets/FIE.png';
-import logoUmsnh from '../assets/UMSNH.png';
+import logoFie from '../../../assets/FIE.png';
+import logoUmsnh from '../../../assets/UMSNH.png';
 
 import ProcedimientoResumenImpresion from './ProcedimientoResumenImpresion';
 import './ReporteImpresion.css';

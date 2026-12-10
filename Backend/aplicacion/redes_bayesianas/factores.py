@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from math import isfinite
-from aplicacion.modelos import NodoBayes
+from .modelos import NodoBayes
 
 #Estructura para almacenar un factor
 @dataclass

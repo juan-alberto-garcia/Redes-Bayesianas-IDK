@@ -1,7 +1,7 @@
 
 import unittest
 
-from aplicacion.modelos import (RedBayes,SolicitudInferencia)
+from aplicacion.redes_bayesianas.modelos import (RedBayes,SolicitudInferencia)
 
 # Crear una red de ejemplo para las pruebas
 def redPrueba():

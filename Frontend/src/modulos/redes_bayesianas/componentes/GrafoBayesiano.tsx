@@ -81,7 +81,7 @@ export default function GrafoBayesiano({
         convertirNodos(red, null)
     );
 
-    // Sincronizar con los datos guardados en App
+    // Sincronizar con los datos guardados en RedesBayesianas
     useEffect(() => {
         setNodos(
             convertirNodos(red, seleccionado)

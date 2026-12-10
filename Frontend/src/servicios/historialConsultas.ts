@@ -2,7 +2,7 @@
 import type {
     RedBayes,
     RespuestaInferencia
-} from '../tipos/red';
+} from '../modulos/redes_bayesianas/tipos/red';
 
 export type RegistroConsulta = {
     id: string;

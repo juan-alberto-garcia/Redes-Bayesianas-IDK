@@ -1,9 +1,9 @@
 
 import unittest
 
-from aplicacion.inferencia import inferirRed
-from aplicacion.modelos import SolicitudInferencia
-from test_modelos import redPrueba
+from aplicacion.redes_bayesianas.inferencia import inferirRed
+from aplicacion.redes_bayesianas.modelos import SolicitudInferencia
+from pruebas.redes_bayesianas.test_modelos import redPrueba
 
 
 class PruebasInferencia(unittest.TestCase):

@@ -1,8 +1,7 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from aplicacion.modelos import(RedBayes, SolicitudInferencia, RespuestaInferencia)
-from aplicacion.validacion import validarRed
-from aplicacion.inferencia import inferirRed
+
+from .redes_bayesianas.rutas import router as router_redes_bayesianas
 
 
 #Crear aplicacion
@@ -37,28 +36,4 @@ def verificar_estado():
         "aplicacion":"IDK"
     }
 
-#Validar una red bayesiana
-@aplicacion.post("/api/validar")
-def validarRedApi(red:RedBayes):
-    try:
-        validarRed(red)
-        return{"valida":True, "mensaje":"Red bayesiana valida"}
-    except ValueError as error:
-        raise HTTPException(
-            status_code=422,
-            detail=str(error)
-        ) from error
-
-#Resolver una consulta bayesiana
-@aplicacion.post(
-    "/api/inferir",
-    response_model=RespuestaInferencia
-)
-def inferirRedApi(solicitud:SolicitudInferencia):
-    try:
-        return inferirRed(solicitud)
-    except ValueError as error:
-        raise HTTPException(
-            status_code=422,
-            detail=str(error)
-        ) from error
+aplicacion.include_router(router_redes_bayesianas)

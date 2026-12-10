@@ -9,7 +9,7 @@ import type {
 } from '../tipos/red';
 
 
-// Datos recibidos desde App
+// Datos recibidos desde RedesBayesianas
 type Propiedades = {
     red: RedBayes;
     onImportar: (nuevaRed: RedBayes) => Promise<void>;
@@ -485,7 +485,7 @@ export default function GestorJson({
 
             const datos: unknown = JSON.parse(contenido);
 
-            // Comprobar la red antes de modificar App
+            // Comprobar la red antes de modificar RedesBayesianas
             const redImportada = validarRedJson(datos);
 
             const confirmar = window.confirm(

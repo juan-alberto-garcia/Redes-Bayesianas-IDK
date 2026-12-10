@@ -170,7 +170,7 @@ export function SelectorEjemplos({
         : '';
 
     function cargarSeleccionado() {
-        // La confirmacion ya se realiza en App.tsx.
+        // La confirmacion ya se realiza en RedesBayesianas.tsx.
         onSeleccionarRed(seleccionado.red);
     }
 

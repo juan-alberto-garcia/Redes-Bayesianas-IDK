@@ -1,8 +1,8 @@
 from itertools import product
 from math import isfinite
-from aplicacion.modelos import (SolicitudInferencia, RespuestaInferencia, RespuestaInferencia, FilaResultado)
-from aplicacion.validacion import validarRed
-from aplicacion.factores import (Factor, crearFactor, reducirFactor, multiplicarFactores, sumarVariable, normalizarFactor)
+from .modelos import (SolicitudInferencia, RespuestaInferencia, RespuestaInferencia, FilaResultado)
+from .validacion import validarRed
+from .factores import (Factor, crearFactor, reducirFactor, multiplicarFactores, sumarVariable, normalizarFactor)
 
 #Convertir un factor de datos para mostrar sus pasos
 def describirFactor(factor:Factor)->dict:

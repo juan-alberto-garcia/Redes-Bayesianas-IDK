@@ -1,7 +1,7 @@
 import unittest
 from fastapi.testclient import TestClient
 from aplicacion.main import aplicacion
-from test_modelos import redPrueba
+from pruebas.redes_bayesianas.test_modelos import redPrueba
 
 #Cliente para probar la API
 cliente=TestClient(aplicacion)

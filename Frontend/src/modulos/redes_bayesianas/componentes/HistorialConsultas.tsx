@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import type {
     RegistroConsulta
-} from '../servicios/historialConsultas';
+} from '../../../servicios/historialConsultas';
 
 import './HistorialConsultas.css';
 
