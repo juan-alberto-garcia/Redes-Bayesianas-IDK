@@ -16,6 +16,12 @@ Creó el servidor FastAPI y su configuración Docker. Desarrolló el motor de pr
 
 En la integración C01–C07 corrigió Compose y el proxy Vite, adaptó el grafo y las consultas con coautoría de Edson, incorporó la edición de estados y la gestión JSON, integró los ejemplos con coautoría de Obed e incorporó historial y reportes. Ajustó la paginación A4 y la compatibilidad de tipos tras la fusión. [PR #6](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/6)
 
+#### Actividad 4 — Selección del tipo de problema HMM
+
+**Responsable** · Juan Alberto Garcia Chavez
+
+Desarrolló la integración del selector visual **Evaluación / Decodificación** en IDK. `App.tsx` incorpora HMM a la navegación principal. `ModuloHmm.tsx` presenta las tarjetas y activa el formulario compartido con `EditorModeloHmm.tsx`. La implementación quedó en `af64716` y se integró en `main` por el PR #8 en `55bf542`. La selección automática y la ejecución de los algoritmos corresponden a la actividad 5, asignada a Edson y Obed. [Actividad 4 y evidencias](hmm/actividad-4-selector.md) · [Implementación](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/af64716) · [PR #8](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/8) · [Integración](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/55bf542)
+
 ### Edson Alejandro Sáyago Morales · `sayagami999morales-cmyk` (`Ed` en Git)
 
 Desarrolló una propuesta de edición gráfica con React Flow y múltiples evidencias. Su rama incluyó edición de nodos, limpieza de `App.tsx`, componentes de grafo y evidencias y ajustes a las llamadas API. El PR #4 permanece abierto. Los commits de integración del grafo y las consultas conjuntas registran a Edson como coautor y forman parte de `main`. [PR #4](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/4) · [Grafo integrado](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/67dacb5) · [Consultas integradas](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/8362614)

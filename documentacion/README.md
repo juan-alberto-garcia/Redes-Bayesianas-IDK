@@ -8,7 +8,8 @@
 |---|---|
 | [README principal](../README.md) · [Frontend](../Frontend/README.md) | Requisitos, instalación, puertos y uso de la aplicación integrada. |
 | [Redes Bayesianas](redes_bayesianas/README.md) | Rutas del módulo de la Parte 1 y documentación del editor, las consultas y los reportes. |
-| [Arquitectura de la reorganización](arquitectura/README.md) · [Diseño inicial de HMM](hmm/README.md) | Puntos de entrada, comunicación y preparación de módulos en `c187f7b`. |
+| [Arquitectura de la reorganización](arquitectura/README.md) | Puntos de entrada, comunicación y preparación de módulos en `c187f7b`. |
+| [Modelos ocultos de Markov](hmm/README.md) · [Actividad 4](hmm/actividad-4-selector.md) | Estado de HMM, desarrollo del selector de Evaluación y Decodificación y evidencias de la interfaz. |
 | [Organización de pruebas](pruebas/README.md) · [Registro de pruebas](pruebas.md) | Cobertura, resultados de la entrega original y [comprobaciones del 9 de diciembre](pruebas.md#20-verificación-del-9-de-diciembre-de-2026). |
 | [Verificador independiente](../verificador_independiente/README.md) | Contraste de la eliminación de variables con enumeración exhaustiva. |
 | [Contribuciones y trazabilidad](contribuciones.md) | Autoría, cambios, commits, pull requests y evidencias. |
