@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { useCallback, useEffect, useMemo } from 'react';
 
 import {
     ReactFlow,
@@ -8,9 +9,8 @@ import {
     MarkerType,
     Position,
     useNodesState,
-    type Node,
     type Edge,
-    type NodeChange,
+    type Node,
     type OnConnect,
     type OnNodeDrag
 } from '@xyflow/react';
@@ -20,166 +20,268 @@ import '@xyflow/react/dist/style.css';
 import type { RedBayes } from '../tipos/red';
 import './GrafoBayesiano.css';
 
+
+// Posicion de un nodo
 type Posicion = {
     x: number;
     y: number;
 };
 
+
+// Datos de un movimiento
 type Movimiento = {
     id: string;
     posicion: Posicion;
 };
 
+
+// Propiedades recibidas desde App
 type Propiedades = {
     red: RedBayes;
-    onConectar: (idPadre: string, idHijo: string) => void;
-    onDesconectar: (idPadre: string, idHijo: string) => void;
-    onMoverNodos: (movimientos: Movimiento[]) => void;
+
+    seleccionado: string | null;
+
+    onSeleccionar: (
+        id: string | null
+    ) => void;
+
+    onConectar: (
+        idPadre: string,
+        idHijo: string
+    ) => void;
+
+    onDesconectar: (
+        idPadre: string,
+        idHijo: string
+    ) => void;
+
+    onMoverNodos: (
+        movimientos: Movimiento[]
+    ) => void;
 };
 
-// Convertir el modelo de IDK a nodos visuales
-function convertirNodos(
-    red: RedBayes,
-    seleccionado: string | null
-): Node[] {
-    return red.nodos.map((nodo, indice) => ({
+
+// Reservar espacio para los controles al encuadrar la red.
+const ajusteVistaGrafo = {
+    padding: { top: '62px', right: '24px', bottom: '32px', left: '24px' }
+} as const;
+
+// Convertir nodos de la red al formato React Flow
+function convertirNodos(red: RedBayes): Node[] {
+
+    return red.nodos.map(nodo => ({
         id: nodo.id,
+
+        // Nodo predeterminado
         type: 'default',
 
-        position: nodo.posicion ?? {
-            x: 100 + indice * 170,
-            y: 150
+        // Posicion guardada
+        position: {
+            x: nodo.posicion.x,
+            y: nodo.posicion.y
         },
 
-        sourcePosition: Position.Right,
+        // Entrada por la izquierda
         targetPosition: Position.Left,
 
-        selected: nodo.id === seleccionado,
+        // Salida por la derecha
+        sourcePosition: Position.Right,
 
+        // Texto mostrado
+        ariaLabel: `${nodo.nombre} (${nodo.id})`,
         data: {
-            label: `${nodo.nombre} (${nodo.id})`
+            label: (
+                <span className="etiquetaNodoGrafo" title={`${nodo.nombre} (${nodo.id})`}>
+                    <strong>{nodo.nombre}</strong>
+                    <small>({nodo.id})</small>
+                </span>
+            )
         }
     }));
 }
 
-// Editor grafico de redes bayesianas
+
+// Componente principal del editor grafico
 export default function GrafoBayesiano({
     red,
+    seleccionado,
+    onSeleccionar,
     onConectar,
     onDesconectar,
     onMoverNodos
 }: Propiedades) {
 
-    const [seleccionado, setSeleccionado] =
-        useState<string | null>(null);
-
+    // Estado local para mover nodos sin parpadeos
     const [
         nodos,
         setNodos,
         manejarCambiosNodos
     ] = useNodesState<Node>(
-        convertirNodos(red, null)
+        convertirNodos(red)
     );
 
-    // Sincronizar con los datos guardados en RedesBayesianas
+
+    // Sincronizar el grafo cuando cambia la red
     useEffect(() => {
-        setNodos(
-            convertirNodos(red, seleccionado)
-        );
-    }, [red.nodos, seleccionado, setNodos]);
 
-    // Cada padre genera una flecha hacia su hijo
-    const conexiones = useMemo<Edge[]>(() =>
-        red.nodos.flatMap(nodo =>
+        setNodos(actuales => {
+
+            const anteriores = new Map(
+                actuales.map(nodo => [
+                    nodo.id,
+                    nodo
+                ])
+            );
+
+            return convertirNodos(red).map(nodo => {
+
+                const anterior = anteriores.get(nodo.id);
+
+                // Nodo nuevo
+                if (!anterior) {
+                    return nodo;
+                }
+
+                // Conservar seleccion y estado visual
+                return {
+                    ...anterior,
+                    ...nodo,
+
+                    selected: anterior.selected
+                };
+            });
+        });
+
+    }, [red.nodos, setNodos]);
+
+
+    // Crear flechas desde las relaciones padre-hijo
+    const conexiones = useMemo<Edge[]>(() => {
+
+        return red.nodos.flatMap(nodo =>
             nodo.padres.map(idPadre => ({
-                id: `conexion-${idPadre}-${nodo.id}`,
-                source: idPadre,
-                target: nodo.id,
-                type: 'bezier',
 
+                id: `conexion-${idPadre}-${nodo.id}`,
+
+                // Nodo de origen
+                source: idPadre,
+
+                // Nodo de destino
+                target: nodo.id,
+
+                // Flecha curva
+                type: 'default',
+
+                // Estilo de la linea
                 style: {
-                    stroke: '#e11d48',
-                    strokeWidth: 2
+                    strokeWidth: 1.7
                 },
 
+                // Punta de la flecha
                 markerEnd: {
                     type: MarkerType.ArrowClosed,
-                    color: '#e11d48'
+                    color: 'var(--acento)',
+                    width: 16,
+                    height: 16
                 }
             }))
-        ),
-        [red.nodos]
-    );
+        );
 
-    // Crear conexiones usando la logica de IDK
+    }, [red.nodos]);
+
+
+    // Crear una conexion entre dos nodos
     const manejarConexion: OnConnect = useCallback(
         conexion => {
-            if (conexion.source && conexion.target) {
+
+            if (
+                conexion.source &&
+                conexion.target
+            ) {
                 onConectar(
                     conexion.source,
                     conexion.target
                 );
             }
+
         },
         [onConectar]
     );
 
-    // Guardar la posicion final del nodo
+
+    // Guardar posicion al terminar de arrastrar
     const terminarMovimiento: OnNodeDrag<Node> = useCallback(
         (_evento, nodo) => {
+
             onMoverNodos([
                 {
                     id: nodo.id,
+
                     posicion: {
                         x: nodo.position.x,
                         y: nodo.position.y
                     }
                 }
             ]);
+
         },
         [onMoverNodos]
     );
 
+
+    const nodoActivo = red.nodos.find(nodo => nodo.id === seleccionado);
+
     return (
-        <section className="panel panelGrafo">
+        <section className="panel editorGrafo">
+            <header className="encabezadoGrafo">
+                <div>
+                    <h2>Editor gráfico</h2>
+                    <p>
+                        Arrastra para mover un nodo o unir una salida con una entrada.
+                        Haz clic en una flecha para eliminar la relación.
+                    </p>
+                </div>
+                <dl className="resumenGrafo">
+                    <div>
+                        <dt>Nodos</dt>
+                        <dd>{nodos.length}</dd>
+                    </div>
+                    <div>
+                        <dt>Relaciones</dt>
+                        <dd>{conexiones.length}</dd>
+                    </div>
+                </dl>
+            </header>
 
-            <h2>Editor grafico</h2>
-
-            <p>
-                Arrastra los nodos para moverlos.
-                Conecta la salida derecha con la
-                entrada izquierda de otro nodo.
-                Haz clic en una flecha para quitarla.
-            </p>
-
+            {/* Lienzo del grafo */}
             <div className="lienzoGrafo">
 
                 <ReactFlow
+
+                    // Nodos y conexiones
                     nodes={nodos}
                     edges={conexiones}
 
-                    onNodesChange={(
-                        cambios: NodeChange<Node>[]
-                    ) => {
-                        manejarCambiosNodos(
-                            cambios.filter(
-                                cambio =>
-                                    cambio.type !== 'remove'
-                            )
-                        );
-                    }}
+                    // Movimiento fluido
+                    onNodesChange={manejarCambiosNodos}
 
+                    // Guardar posicion al soltar
                     onNodeDragStop={terminarMovimiento}
+
+                    // Crear conexiones
                     onConnect={manejarConexion}
 
+                    // Seleccionar nodo
                     onNodeClick={(_evento, nodo) => {
-                        setSeleccionado(nodo.id);
+                        onSeleccionar(nodo.id);
                     }}
 
+                    // Quitar seleccion
                     onPaneClick={() => {
-                        setSeleccionado(null);
+                        onSeleccionar(null);
                     }}
 
+                    // Eliminar relacion seleccionada
                     onEdgeClick={(_evento, conexion) => {
                         onDesconectar(
                             conexion.source,
@@ -187,45 +289,65 @@ export default function GrafoBayesiano({
                         );
                     }}
 
+                    // Ajustar la vista inicial
                     fitView
+                    fitViewOptions={ajusteVistaGrafo}
+
+                    // Limites de zoom
                     minZoom={0.3}
                     maxZoom={2}
+
+                    // Tema oscuro
                     colorMode="dark"
+
+                    // No eliminar con teclado
                     deleteKeyCode={null}
                 >
 
+                    {/* Fondo cuadriculado */}
                     <Background
-                        gap={18}
-                        size={1}
+                        gap={22}
+                        size={1.15}
                     />
 
+                    {/* Controles de zoom */}
                     <Controls
                         showInteractive={false}
+                        orientation="horizontal"
+                        position="top-left"
+                        fitViewOptions={ajusteVistaGrafo}
                     />
 
+                    {/* Vista general de la red */}
                     <MiniMap
                         pannable
                         zoomable
+                        bgColor="var(--superficie)"
+                        style={{ width: 148, height: 92 }}
+                        nodeColor={nodo => nodo.selected ? 'var(--acento)' : 'var(--borde-control)'}
+                        nodeBorderRadius={6}
+                        maskColor="rgba(8, 8, 10, 0.68)"
+                        maskStrokeColor="var(--texto-tenue)"
+                        maskStrokeWidth={1}
                     />
 
                 </ReactFlow>
 
             </div>
 
-            {seleccionado && (
-                <p className="detalleNodoGrafo">
-                    Nodo seleccionado:{' '}
 
-                    <strong>
-                        {
-                            red.nodos.find(
-                                nodo => nodo.id === seleccionado
-                            )?.nombre
-                        }
-                    </strong>
-                </p>
-            )}
-
+            <footer className="pieGrafo">
+                <ul className="leyendaGrafo" aria-label="Leyenda del grafo">
+                    <li><span className="marcaPuertoGrafo" aria-hidden="true" />Entrada</li>
+                    <li><span className="marcaPuertoGrafo marcaSalidaGrafo" aria-hidden="true" />Salida</li>
+                    <li><span className="marcaRelacionGrafo" aria-hidden="true">→</span>Relación</li>
+                </ul>
+                {nodoActivo && (
+                    <p className="detalleNodoGrafo">
+                        Nodo seleccionado: <strong>{nodoActivo.nombre}</strong>
+                    </p>
+                )}
+            </footer>
         </section>
     );
 }

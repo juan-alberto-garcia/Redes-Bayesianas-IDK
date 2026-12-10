@@ -1,9 +1,34 @@
-
 :root {
-    font-family: Arial, Helvetica, sans-serif;
-    color: #ffffff;
-    background-color: #0f1219;
+    color-scheme: dark;
+    --fondo: #0b0b0d;
+    --superficie: #141416;
+    --superficie-elevada: #1a1a1e;
+    --superficie-control: #101012;
+    --borde: #2a2a30;
+    --borde-control: #3f3f46;
+    --texto: #f5f5f6;
+    --texto-secundario: #b4b4bf;
+    --texto-tenue: #92929f;
+    --acento: #ff5e66;
+    --acento-interactivo: #c52936;
+    --acento-tenue: #2b171b;
+    --enfoque: #ff858a;
+    --exito: #85d9ab;
+    --advertencia: #f4cb86;
+    --error: #ffacb2;
+    --radio-panel: 16px;
+    --radio-control: 8px;
+    --fuente-mono: "Cascadia Code", Consolas, "Liberation Mono", monospace;
+    --ancho-app: 1320px;
+    --margen-app: clamp(16px, 4vw, 40px);
+    --espacio-panel: clamp(16px, 2.4vw, 28px);
+    --transicion: 160ms ease;
 
+    font-family: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--texto);
+    background: var(--fondo);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -13,23 +38,82 @@
     box-sizing: border-box;
 }
 
-html {
-    min-width: 320px;
+[hidden] {
+    display: none !important;
 }
 
 body {
     margin: 0;
-    min-width: 320px;
     min-height: 100vh;
 }
 
 #root {
-    width: 100%;
     min-height: 100vh;
 }
 
-button,
-select,
-input {
-    font-family: inherit;
+h1, h2, h3, p, dl {
+    margin-block: 0;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    min-height: 40px;
+    padding: 8px 15px;
+    border: 1px solid transparent;
+    border-radius: var(--radio-control);
+    background: var(--acento-interactivo);
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color var(--transicion), border-color var(--transicion), color var(--transicion), box-shadow var(--transicion);
+}
+
+button:where(:not(:disabled)):hover {
+    background: #ad212e;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+:where(input:not([type]), input[type="number"], input[type="text"], input[type="search"], textarea, select) {
+    min-height: 40px;
+    max-width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
+    background: var(--superficie-control);
+    color: var(--texto);
+}
+
+:where(input, textarea)::placeholder {
+    color: var(--texto-tenue);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--enfoque);
+    outline-offset: 3px;
+}
+
+a {
+    color: var(--acento);
+}
+
+::selection {
+    background: #732e36;
+    color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

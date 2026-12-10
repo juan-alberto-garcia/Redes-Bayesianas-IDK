@@ -438,7 +438,12 @@ export default function HistorialConsultas({
                                     </p>
 
 
-                                    <div className="tablaComparacion">
+                                    <div
+                                        className="tablaComparacion"
+                                        role="region"
+                                        aria-label="Comparación de consultas"
+                                        tabIndex={0}
+                                    >
 
                                         <table>
 

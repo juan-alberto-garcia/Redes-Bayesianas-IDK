@@ -5,13 +5,12 @@ import type {
     RespuestaInferencia
 } from '../tipos/red';
 
-
+import ProcedimientoInferencia from './ProcedimientoInferencia';
 
 // Logotipos institucionales
 import logoFie from '../../../assets/FIE.png';
 import logoUmsnh from '../../../assets/UMSNH.png';
 
-import ProcedimientoResumenImpresion from './ProcedimientoResumenImpresion';
 import './ReporteImpresion.css';
 
 
@@ -599,10 +598,27 @@ export default function ReporteImpresion({
             </section>
 
 
-            {/* 5. Resultados finales */}
+            {/* 5. Procedimiento matematico */}
             <section className="ri-seccion">
 
-                <h2>5. Distribución calculada</h2>
+                <h2>
+                    5. Procedimiento de eliminación de variables
+                </h2>
+
+                <ProcedimientoInferencia
+                    pasos={resultado.pasos ?? []}
+                    orden={resultado.orden_eliminacion}
+                />
+
+            </section>
+
+
+            {/* 6. Resultados finales */}
+            <section className="ri-seccion">
+
+                <h2>
+                    6. Distribución calculada
+                </h2>
 
                 <table className="ri-tabla">
 
@@ -679,21 +695,6 @@ export default function ReporteImpresion({
                 </p>
 
             </section>
-
-            {/* 6. Procedimiento matematico */}
-            <section className="ri-seccion">
-
-                <h2>6. Procedimiento de eliminación de variables</h2>
-
-                                <ProcedimientoResumenImpresion
-                    pasos={resultado.pasos}
-                    orden={resultado.orden_eliminacion}
-                />
-
-            </section>
-
-
-            
 
 
             {/* Pie del reporte */}
