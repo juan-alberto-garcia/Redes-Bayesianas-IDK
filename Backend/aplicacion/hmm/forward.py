@@ -83,5 +83,4 @@ def algoritmoForward(modelo, observaciones):
         )
         probabilidad = math.exp(log_probabilidad)
 
-    return probabilidad, pasos
-
+    return probabilidad, log_probabilidad, pasos

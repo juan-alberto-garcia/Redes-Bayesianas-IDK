@@ -82,8 +82,8 @@ def algoritmoBackward(modelo, observaciones):
             )
 
     maximo = max(valores_iniciales)
-
     if maximo == float("-inf"):
+        log_probabilidad = float("-inf")
         probabilidad = 0.0
     else:
         log_probabilidad = maximo + math.log(
@@ -97,4 +97,4 @@ def algoritmoBackward(modelo, observaciones):
 
     pasos.reverse()
 
-    return probabilidad, pasos
+    return probabilidad, log_probabilidad, pasos

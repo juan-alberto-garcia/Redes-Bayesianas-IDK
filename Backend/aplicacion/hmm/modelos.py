@@ -22,12 +22,12 @@ class SolicitudHMM(BaseModel):
         "probabilidad",
         "secuencia_mas_probable"
     ] = "probabilidad"
-
     mostrar_pasos: bool = True
 
 class RespuestaHMM(BaseModel):
     algoritmo: str
     objetivo: str
     probabilidad: float
+    log_probabilidad: float | None = None
     secuencia_estados: list[str] = Field(default_factory=list)
     pasos: list[dict[str, Any]] = Field(default_factory=list)

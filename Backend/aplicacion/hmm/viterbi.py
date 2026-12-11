@@ -4,6 +4,12 @@ def algoritmoViterbi(modelo, observaciones):
     """
     Encuentra la secuencia de estados ocultos más probable
     utilizando el algoritmo Viterbi en escala logarítmica.
+
+    Devuelve:
+        probabilidad: probabilidad normal de la trayectoria.
+        log_probabilidad: logaritmo de la probabilidad.
+        secuencia: trayectoria de estados más probable.
+        pasos: operaciones realizadas durante el algoritmo.
     """
     estados = modelo.estados_ocultos
     pasos = []
@@ -14,7 +20,6 @@ def algoritmoViterbi(modelo, observaciones):
     for estado in estados:
         inicial = modelo.probabilidades_iniciales[estado]
         emision = modelo.probabilidades_emision[estado][observaciones[0]]
-
         if inicial == 0 or emision == 0:
             delta[estado] = float("-inf")
         else:
@@ -57,7 +62,9 @@ def algoritmoViterbi(modelo, observaciones):
             if mejor_probabilidad == float("-inf") or emision == 0:
                 nuevo_delta[destino] = float("-inf")
             else:
-                nuevo_delta[destino] = mejor_probabilidad + math.log(emision)
+                nuevo_delta[destino] = (
+                    mejor_probabilidad + math.log(emision)
+                )
 
             predecesores[indice][destino] = mejor_origen
 
@@ -90,4 +97,4 @@ def algoritmoViterbi(modelo, observaciones):
 
         secuencia.reverse()
 
-    return probabilidad, secuencia, pasos
+    return probabilidad, log_probabilidad, secuencia, pasos

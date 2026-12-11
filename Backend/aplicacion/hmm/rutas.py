@@ -1,3 +1,4 @@
+from math import isfinite
 from fastapi import APIRouter, HTTPException
 from .modelos import SolicitudHMM, RespuestaHMM
 from .validacion import validarModeloHMM
@@ -6,11 +7,12 @@ from .backward import algoritmoBackward
 from .viterbi import algoritmoViterbi
 
 router = APIRouter()
+
+
 @router.post(
     "/api/hmm/resolver",
     response_model=RespuestaHMM
 )
-
 def resolverHMM(solicitud: SolicitudHMM):
     modelo = solicitud.modelo
     observaciones = solicitud.observaciones
@@ -28,13 +30,15 @@ def resolverHMM(solicitud: SolicitudHMM):
 
         if objetivo == "probabilidad":
             if algoritmo == "forward":
-                probabilidad, pasos = algoritmoForward(
+                probabilidad, log_probabilidad, pasos = algoritmoForward(
                     modelo, observaciones
                 )
+
             elif algoritmo == "backward":
-                probabilidad, pasos = algoritmoBackward(
+                probabilidad, log_probabilidad, pasos = algoritmoBackward(
                     modelo, observaciones
                 )
+
             else:
                 raise ValueError(
                     "Para calcular la probabilidad utiliza Forward o Backward."
@@ -48,17 +52,27 @@ def resolverHMM(solicitud: SolicitudHMM):
                     "Para obtener la secuencia más probable utiliza Viterbi."
                 )
 
-            probabilidad, secuencia, pasos = algoritmoViterbi(
-                modelo, observaciones
-            )
+            (
+                probabilidad,
+                log_probabilidad,
+                secuencia,
+                pasos
+            ) = algoritmoViterbi(modelo, observaciones)
 
         else:
             raise ValueError("Objetivo no válido.")
+
+        # JSON no admite valores infinitos ni NaN.
+        if not isfinite(log_probabilidad):
+            log_probabilidad_respuesta = None
+        else:
+            log_probabilidad_respuesta = log_probabilidad
 
         return RespuestaHMM(
             algoritmo=algoritmo,
             objetivo=objetivo,
             probabilidad=probabilidad,
+            log_probabilidad=log_probabilidad_respuesta,
             secuencia_estados=secuencia,
             pasos=pasos if solicitud.mostrar_pasos else []
         )
