@@ -1,5 +1,7 @@
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+
 from aplicacion.modelos import (
     RedBayes,
     SolicitudInferencia,
@@ -8,12 +10,8 @@ from aplicacion.modelos import (
 
 from aplicacion.validacion import validarRed
 from aplicacion.inferencia import inferirRed
-from aplicacion.modelos_hmm import (
-    SolicitudHMM,
-    RespuestaHMM
-)
 
-from aplicacion.hmm import resolverHMM
+from aplicacion.hmm.rutas import router as router_hmm
 
 aplicacion = FastAPI(
     title="IDK",
@@ -72,15 +70,4 @@ def inferirRedApi(solicitud: SolicitudInferencia):
             detail=str(error)
         ) from error
 
-@aplicacion.post(
-    "/api/hmm",
-    response_model=RespuestaHMM
-)
-def resolverHMMApi(solicitud: SolicitudHMM):
-    try:
-        return resolverHMM(solicitud)
-    except ValueError as error:
-        raise HTTPException(
-            status_code=422,
-            detail=str(error)
-        ) from error
+aplicacion.include_router(router_hmm)
