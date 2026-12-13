@@ -345,6 +345,10 @@ La trazabilidad de la Parte 1 registra los commits, el alcance de cada cambio y 
 
 El PR #8 adaptó la interfaz de `Redes-Bayesianas-Vercel` a IDK. El repositorio y el despliegue de Vercel se gestionan por separado. El repositorio oficial de IDK contiene ambos módulos y permite ejecutarlos desde FastAPI y Vite en desarrollo, o desde un solo servicio en Docker. [Redes-Bayesianas-IDK](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK)
 
+### Publicación web en Vercel
+
+Se ha preparado una configuración de **Vercel Container Runtime** en la rama `deploy/vercel-idk` para desplegar en línea la misma aplicación unificada de Docker, sin alterar `compose.yaml` ni los algoritmos. Utiliza `Dockerfile.vercel` y `vercel.json`. La publicación remota y las pruebas de aceptación todavía están pendientes; no se considera desplegada hasta obtener una URL y validar ambos módulos. [Guía de despliegue a Vercel](documentacion/arquitectura/despliegue-vercel.md).
+
 ## Limitaciones conocidas
 
 - La segunda parte se verificó localmente en Windows 11 con FastAPI, Vite y Edge; no se dispone de una comprobación de CI en GitHub para esos mismos commits.
