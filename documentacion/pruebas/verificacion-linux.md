@@ -25,7 +25,7 @@ Comprobar que la versión oficial de IDK inicia en GNU/Linux con Docker Compose,
 
 - **Aplicación integrada.** Docker Engine y Docker Compose con acceso al daemon. El puerto 8082 debe estar disponible en el equipo. El contenedor ejecuta Uvicorn en el puerto 8000 y Compose lo publica en `127.0.0.1:8082`.
 - **Construcción en Docker.** `Backend/Dockerfile` declara `node:22-bookworm-slim` para `npm ci` y el build de TypeScript/Vite según `Frontend/package-lock.json`. La imagen de ejecución usa `python:3.12-slim` y las dependencias de `Backend/requirements-runtime.txt`, FastAPI y Uvicorn. Las etiquetas de las imágenes base describen el Dockerfile. Las versiones exactas de npm y de las bibliotecas dentro de la imagen no se midieron.
-- **Pruebas fuera del contenedor.** Se preparó un entorno temporal con `uv` e instaló `Backend/requirements.txt`. Las versiones resueltas para la prueba local fueron FastAPI 0.168.0, Uvicorn 0.56.0, Pydantic 2.14.4, HTTPX 0.29.0 y pytest 9.2.0. Para la suite de frontend se usó directamente el runner de Node.js del host.
+- **Pruebas fuera del contenedor.** Se preparó un entorno temporal con `uv` y se instalaron las dependencias de `Backend/requirements.txt`. Las versiones resueltas para la prueba local fueron FastAPI 0.168.0, Uvicorn 0.56.0, Pydantic 2.14.4, HTTPX 0.29.0 y pytest 9.2.0. Para la suite de frontend se usó directamente el runner de Node.js del host.
 
 ## 4. Procedimiento de ejecución utilizado
 
