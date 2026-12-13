@@ -8,12 +8,14 @@
 
 **Revisión de despliegue unificado** · 12 de diciembre de 2026
 
+**Publicación de Vercel y ejemplos HMM de las notas** · 12 de diciembre de 2026 (13 de diciembre UTC)
+
 | Documento o sección | Contenido |
 |---|---|
 | [README principal](../README.md) · [Frontend](../Frontend/README.md) | Requisitos, instalación, puertos y uso de la aplicación integrada. |
 | [Redes Bayesianas](redes_bayesianas/README.md) | Arquitectura, eliminación de variables, API y evolución de las funciones de la Parte 1. |
-| [Arquitectura](arquitectura/README.md) · [Despliegue unificado](arquitectura/despliegue-unificado.md) | Organización de ambos módulos, comunicación React–FastAPI y ejecución en un contenedor. |
-| [Modelos ocultos de Markov](hmm/README.md) · [Actividad 4](hmm/actividad-4-selector.md) | Fundamentos, algoritmos, contrato HTTP, modos y evolución del selector. |
+| [Arquitectura](arquitectura/README.md) · [Despliegue unificado](arquitectura/despliegue-unificado.md) · [Publicación en Vercel](arquitectura/despliegue-vercel.md) | Organización de ambos módulos, ejecución Docker local, dominio público y comprobaciones remotas realizadas/pendientes. |
+| [Modelos ocultos de Markov](hmm/README.md) · [Ejercicios de las notas](hmm/ejemplos-notas.md) · [Actividad 4](hmm/actividad-4-selector.md) | Fundamentos, algoritmos, contrato HTTP, modos y ejemplos 7, 8 y 9 de las notas, con límites documentados. |
 | [Organización de pruebas](pruebas/README.md) · [Registro histórico](pruebas.md) · [Auditoría HMM](pruebas/informe-correcciones-entrega.md) · [Verificación del despliegue](pruebas/verificacion-despliegue.md) | Evidencias por fecha, con pruebas de los dos módulos en el nuevo contenedor. |
 | [Verificador independiente](../verificador_independiente/README.md) | Contraste de la eliminación de variables con enumeración exhaustiva. |
 | [Contribuciones y trazabilidad](contribuciones.md) | Autoría, cambios, commits, pull requests y evidencias. |
@@ -29,5 +31,6 @@
 | Interfaz integrada | El PR #8, integrado en `55bf542`, incorporó la portada y la navegación entre módulos. La aplicación conserva el estado al alternarlos. |
 | Modelos ocultos de Markov | Integrados en los PR #11 y #12: captura de π, A, B y observaciones, selección automática o manual, Forward, Backward y Viterbi mediante `/api/hmm/resolver`, tablas logarítmicas y validación de entradas. Correcciones finales verificadas en `documentacion/pruebas/informe-correcciones-entrega.md`. |
 | Despliegue unificado | Compose reúne la interfaz compilada y FastAPI en un servicio. El navegador accede a ambos módulos y a la API desde el puerto 8082. |
+| Publicación Vercel | PR #14 y #15 fusionados. La versión de aplicación `491ad9b` se publicó en producción con estado READY; 9/9 pruebas HMM aprobadas durante el build. El dominio oficial es [redes-bayesianas-idk.vercel.app](https://redes-bayesianas-idk.vercel.app). |
 
-[Revisión de los PDF (`c60594e`)](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c60594e) · [Reorganización (`c187f7b`)](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c187f7b) · [PR #8](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/8) · [PR #11](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/11) · [PR #12](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/12)
+[PR #14](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/14) · [PR #15](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/15) · [Revisión de los PDF (`c60594e`)](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c60594e) · [Reorganización (`c187f7b`)](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c187f7b) · [PR #8](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/8) · [PR #11](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/11) · [PR #12](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/12)

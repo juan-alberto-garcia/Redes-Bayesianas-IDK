@@ -45,5 +45,7 @@ Estos ejemplos podrían ampliarse **si** se autoriza implementar algoritmos nuev
 
 - `Frontend/pruebas/hmm.test.mjs` incluye comprobación de tamaño, alfabeto, rangos y suma de cada distribución, además de enumeración independiente de los ejercicios 7, 8 y 9.
 - La implementación conservó el endpoint `/api/hmm/resolver` y los tres algoritmos existentes (Forward, Backward, Viterbi).
-- Antes de fusionar la rama, ejecutar `npm test`, `npm run build`, y las pruebas de backend. En Vercel, comprobar cada ejercicio desde el selector y confirmar el algoritmo que indica la tarjeta de resultados.
-- **Estado de este documento:** modelos añadidos y comprobación matemática independiente realizada; las pruebas de compilación y la aceptación por navegador se registrarán después de ejecutarse, no se presumen realizadas.
+- El `Dockerfile.vercel` ejecuta explícitamente `npm test -- pruebas/hmm.test.mjs` durante la construcción. En el build de producción de la versión [`491ad9b`](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/491ad9b6e90eca3af91740663631acf4e976350d), Vercel registró **9 pruebas aprobadas y ninguna fallida**, además de compilar correctamente React/TypeScript.
+- **Verificación manual del ejercicio 8:** en la vista previa, el usuario cargó el ejemplo y obtuvo Viterbi = `0.0001125` y trayectoria `S1 → S1 → S1 → S1`, coincidentes con la referencia.
+- **Pendiente:** aceptar en navegador el ejercicio 9 y repetir las consultas representativas directamente contra el dominio final de producción. No se afirma que Baum-Welch haya sido implementado ni que la matriz HTTP completa de producción haya sido probada.
+- Las capturas de comprobación compartidas durante la revisión no se incorporaron automáticamente como archivos al repositorio. [Estado del despliegue público y pruebas restantes](../arquitectura/despliegue-vercel.md).

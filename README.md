@@ -326,6 +326,8 @@ El índice reúne la arquitectura, los dos módulos, las pruebas y los entregabl
 - [Manual de Usuario.pdf](documentacion/entregables/Manual%20de%20Usuario.pdf)
 - [Registro de pruebas](documentacion/pruebas.md)
 - [Informe de correcciones finales de la Parte 2](documentacion/pruebas/informe-correcciones-entrega.md)
+- [Ejercicios HMM de las notas de clase](documentacion/hmm/ejemplos-notas.md)
+- [Guía y verificación del despliegue público](documentacion/arquitectura/despliegue-vercel.md)
 
 ## Integrantes y contribuciones
 
@@ -341,13 +343,24 @@ El índice reúne la arquitectura, los dos módulos, las pruebas y los entregabl
 
 La trazabilidad de la Parte 1 registra los commits, el alcance de cada cambio y sus evidencias. [Contribuciones del equipo](documentacion/contribuciones.md)
 
-## Relación con Vercel
+## Repositorio oficial y publicación en Vercel
 
-El PR #8 adaptó la interfaz de `Redes-Bayesianas-Vercel` a IDK. El repositorio y el despliegue de Vercel se gestionan por separado. El repositorio oficial de IDK contiene ambos módulos y permite ejecutarlos desde FastAPI y Vite en desarrollo, o desde un solo servicio en Docker. [Redes-Bayesianas-IDK](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK)
+El repositorio **oficial de entrega** es [Redes-Bayesianas-IDK](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK). Contiene la Parte 1 (Redes Bayesianas), la Parte 2 (HMM), sus pruebas, el manual y las dos formas de ejecución. El repositorio anterior [Redes-Bayesianas-Vercel](https://github.com/juan-alberto-garcia/Redes-Bayesianas-Vercel) se conserva como antecedente histórico; **no alimenta el despliegue público actual**. El PR #8 reutilizó parte de su interfaz.
 
-### Publicación web en Vercel
+### Aplicación pública
 
-Se ha preparado una configuración de **Vercel Container Runtime** en la rama `deploy/vercel-idk` para desplegar en línea la misma aplicación unificada de Docker, sin alterar `compose.yaml` ni los algoritmos. Utiliza `Dockerfile.vercel` y `vercel.json`. La publicación remota y las pruebas de aceptación todavía están pendientes; no se considera desplegada hasta obtener una URL y validar ambos módulos. [Guía de despliegue a Vercel](documentacion/arquitectura/despliegue-vercel.md).
+**[Abrir IDK en Vercel](https://redes-bayesianas-idk.vercel.app)**
+
+El proyecto `redes-bayesianas-idk` del equipo UMSNH está conectado a este repositorio. El **PR #14** incorporó la configuración de Vercel Container Runtime; el **PR #15** añadió el selector con ejercicios HMM de las notas. Ambos quedaron fusionados en `main` el 12 de diciembre de 2026 (hora de México; 13 de diciembre UTC).
+
+- **Versión funcional de referencia:** commit [`491ad9b`](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/491ad9b6e90eca3af91740663631acf4e976350d). Vercel registró su despliegue de producción como **READY** y confirmó la asignación del dominio público.
+- **Verificación automatizada en el build de producción:** **9/9 pruebas HMM aprobadas**, sin fallos; compilación de TypeScript/React finalizada correctamente.
+- **Verificación manual de una vista previa:** el ejercicio 8 ejecutó Viterbi con probabilidad `0.0001125` y trayectoria `S1 → S1 → S1 → S1`. La ejecución de la vista previa no equivale a volver a comprobar todas las rutas HTTP de producción.
+- **Alcance:** el ejercicio 9 ofrece la evaluación de sus parámetros iniciales; el aprendizaje Baum-Welch no está implementado.
+
+`Dockerfile.vercel` y `vercel.json` son específicos de Vercel; el despliegue local sigue usando `Backend/Dockerfile` y `compose.yaml`. El código de los algoritmos no necesita duplicarse en otro repositorio.
+
+[Guía y estado de verificación de Vercel](documentacion/arquitectura/despliegue-vercel.md) · [Ejemplos HMM de las notas](documentacion/hmm/ejemplos-notas.md) · [PR #14](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/14) · [PR #15](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/15).
 
 ## Limitaciones conocidas
 
