@@ -76,7 +76,7 @@ El panel presenta la probabilidad y su logaritmo cuando está disponible. Las ta
 
 ### Probar el ejercicio 7
 
-Pulsa **Cargar ejemplo** en el panel del modelo. Esta acción rellena el formulario con cinco estados ocultos, tres símbolos y las observaciones `Media`, `Baja`, `Alta`, `Media` en ese orden.
+En el selector **Ejercicios de las notas**, elige **Ejercicio 7 - Actividad física** y pulsa **Cargar ejercicio**. Esta acción rellena el formulario con cinco estados ocultos, tres símbolos y las observaciones `Media`, `Baja`, `Alta`, `Media` en ese orden.
 
 En **Evaluación**, Forward y Backward producen **0,00909798** como probabilidad de la secuencia. En **Decodificación**, Viterbi muestra **Caminando → Caminando → Corriendo → Corriendo** y **0,0002304** como probabilidad conjunta de esa trayectoria con las observaciones. Consulta el [desarrollo y las pruebas de HMM](../hmm/README.md) para revisar las ecuaciones y el contraste por enumeración.
 
