@@ -1,56 +1,63 @@
-# Despliegue en Vercel — IDK
+# Despliegue de IDK en Vercel
 
-**Estado:** configuración preparada en `deploy/vercel-idk`; publicación y pruebas remotas pendientes.
+**Estado:** configuración preparada en la rama `deploy/vercel-idk`. La publicación remota y sus comprobaciones todavía están pendientes.
 
-## Arquitectura
+## Estrategia seleccionada
 
-El despliegue en Docker de IDK no cambia: una imagen multietapa incluye React y FastAPI y se ejecuta mediante un único contenedor con Uvicorn.
+Vercel dispone de **Container Runtime** (Beta), que acepta imágenes OCI creadas desde un Dockerfile. Este proyecto utiliza `Dockerfile.vercel` en la raíz para que Vercel seleccione el preset Container.
 
-En Vercel se utiliza **Vercel Services** (Beta), que admite dos servicios dentro de **un proyecto y un dominio**:
+La imagen conserva la arquitectura del despliegue Docker local ya probado:
 
-- `frontend`: carpeta `Frontend/`, Vite + React. Ejecuta `npm ci` y `npm run build` para entregar los recursos estáticos.
-- `backend`: carpeta `Backend/`, runtime Python 3.12 y FastAPI con punto de entrada `aplicacion.main:aplicacion`.
+1. Node.js 22: `npm ci` y compilación de React/TypeScript con Vite.
+2. Python 3.12: instala las dependencias de producción de FastAPI y Uvicorn, copia el backend y el frontend compilado.
+3. Uvicorn sirve ambos módulos por el **mismo origen**, con rutas relativas de la API: `/api/validar`, `/api/inferir` y `/api/hmm/resolver`.
 
-`vercel.json` define el enrutamiento público: `/api/*`, `/estado`, `/docs`, `/redoc` y `/openapi.json` al backend; el resto al frontend. Ambos se sirven bajo el mismo origen, por lo que el cliente puede conservar solicitudes relativas como `/api/inferir`.
+Diferencia de puerto: Docker Compose local conserva `8082:8000`, con `Backend/Dockerfile`. Vercel usa `Dockerfile.vercel`, escuchando en `${PORT:-80}` como requiere el Container Runtime. **No es necesario publicar el puerto 8082 en Vercel ni utilizar Vite de desarrollo.**
 
-**Vercel Services no ejecuta el contenedor de Docker Desktop.** Los dos métodos de despliegue coexisten y tienen configuraciones distintas.
+`vercel.json` selecciona el framework `container`. `Dockerfile.vercel` no sustituye el Dockerfile del despliegue académico; ambos coexisten.
 
-Documentación de referencia: [Vercel Services](https://vercel.com/docs/services) y [FastAPI en Vercel](https://vercel.com/docs/frameworks/backend/fastapi).
+Documentación oficial: [Container Runtime de Vercel](https://vercel.com/docs/functions/runtimes/container) y [Servicios de Vercel](https://vercel.com/docs/services).
 
-## Procedimiento de publicación
+## Publicación de una vista previa
 
-1. Utilizar el repositorio oficial `juan-alberto-garcia/Redes-Bayesianas-IDK`; **no** sustituir ni modificar el proyecto histórico `Redes-Bayesianas-Vercel` sin decisión del equipo.
-2. Probar primero una implementación de vista previa de la rama `deploy/vercel-idk`. Se puede conectar este repositorio desde el panel de Vercel, con **Root Directory** en la raíz del repositorio y la configuración de **Services**. Revisar que Vercel detecte las dos carpetas y sus runtimes.
-3. Alternativamente, con sesión iniciada en Vercel CLI, desde la raíz del repositorio y con la rama activa, ejecutar `npx vercel@latest` y conservar el enlace real que proporcione. No publicar a producción antes de verificar.
-4. Revisar el registro de compilación de los dos servicios. Una compilación correcta por sí sola no demuestra que la API responda.
-5. Probar los casos de aceptación siguientes con el URL exacto de la vista previa.
-6. Tras aprobar la vista previa, fusionar esta rama con `main` y desplegar el commit final a producción.
+Desde la raíz del repositorio en Windows PowerShell:
 
-Las acciones sobre la cuenta de Vercel requieren autenticación del propietario; no incluir tokens ni archivos `.env` en Git.
+```powershell
+git fetch origin
+git switch deploy/vercel-idk
+git pull --ff-only origin deploy/vercel-idk
+npx vercel@latest
+```
 
-## Lista de comprobación de la vista previa
+Iniciar sesión en Vercel si el CLI lo solicita, escoger la cuenta propietaria, **crear un proyecto nuevo** asociado a `Redes-Bayesianas-IDK` (sin reemplazar el despliegue histórico de `Redes-Bayesianas-Vercel`) y mantener **Root Directory = raíz del repositorio**. El CLI debe detectar el framework **Container**. Revisar el enlace de preview y los registros de build. El Docker daemon puede ser requerido para `vercel dev` local.
 
-| Prueba | Resultado esperado | Estado |
+Alternativamente, importar el repositorio oficial desde el panel de Vercel y configurar **Container** como framework; asegurar que el despliegue a verificar incluya esta rama y `Dockerfile.vercel`, pues `main` todavía no los contiene.
+
+**No realizar despliegue de producción antes de superar las pruebas de aceptación.** Tras verificar la preview, integrar la rama a `main` y publicar esa revisión. Vercel puede desplegar automáticamente el commit de producción desde Git si el proyecto está conectado a GitHub.
+
+## Pruebas de aceptación remota
+
+| Verificación | Resultado esperado | Estado |
 |---|---|---|
-| `GET /` | HTML de la portada IDK con las dos tarjetas | Pendiente |
-| `GET /assets/...` | JS y CSS compilados, sin 404 | Pendiente |
+| `GET /` | Portada React con las dos tarjetas | Pendiente |
+| `GET /assets/...` | Recursos JS y CSS sin 404 | Pendiente |
 | `GET /estado` | `{"estado":"correcto","aplicacion":"IDK"}` | Pendiente |
-| `GET /docs` y `GET /openapi.json` | Documentación y esquema de FastAPI | Pendiente |
-| `POST /api/validar` | Validación de una red bayesiana | Pendiente |
-| `POST /api/inferir` | Inferencia; referencia Ciberseguridad: aproximadamente 83,74 % | Pendiente |
-| `POST /api/hmm/resolver` | Forward, Backward y Viterbi; ejercicio 7: 0.00909798 y 0.0002304 | Pendiente |
-| Errores de entrada | HTTP 422, sin 500 y mensajes adecuados | Pendiente |
-| Navegador | Navegación entre módulos, estado de los formularios e historial local | Pendiente |
+| `GET /docs` | Documentación Swagger/FastAPI | Pendiente |
+| `POST /api/validar` | Red bayesiana válida / error según el modelo | Pendiente |
+| `POST /api/inferir` | Ciberseguridad, referencia ~83,74 % | Pendiente |
+| `POST /api/hmm/resolver` | Ejercicio 7: Forward/Backward `0.00909798`; Viterbi `0.0002304` | Pendiente |
+| Navegador | Cambiar de módulo, historial, mensajes y casos inválidos | Pendiente |
+| Docker local | Mantener `docker compose up --build -d` en 8082 | Verificado antes de esta rama |
 
-Comprobar desde una ventana privada y desde un navegador móvil si se usará en la presentación. El historial `localStorage` del despliegue Vercel será independiente del historial en `localhost:8082`.
+El historial del navegador `localStorage` funciona por origen: Vercel tendrá un almacenamiento separado de `localhost:8082`.
 
-## Diagnóstico y limitaciones
+## Diagnóstico
 
-- **404 en API:** verificar el orden de las reglas de `rewrites` y que las rutas lleguen al servicio `backend` sin eliminar el prefijo `/api`.
-- **500 al invocar FastAPI:** revisar logs de Functions, versión Python, `Backend/requirements.txt` y el módulo de entrada. El contenedor Docker no prueba automáticamente el runtime Python de Vercel.
-- **Frontend cargado sin cálculos:** inspeccionar la respuesta de `/estado`, `/api/inferir` y `/api/hmm/resolver` en las herramientas del navegador.
-- **Build del frontend fallido:** verificar `Frontend/package-lock.json`, Node y `npm ci`.
-- **Peticiones largas o límites de recursos:** Vercel Functions tiene restricciones de duración, memoria y tamaño de paquete. Probar casos normales y largos; consultar el plan vigente antes de afirmar compatibilidad plena.
-- **Sin Docker en Vercel:** no exigir `docker compose` durante este despliegue. El uso de Docker local sigue siendo la opción reproducible de entrega.
+- Fallo de build: revisar `npm ci`, `Frontend/package-lock.json`, uso del contexto raíz y dependencias Python.
+- Fallo de arranque: consultar logs del contenedor en Vercel y confirmar que Uvicorn escuche en `PORT`.
+- Error 404 en la interfaz o API: revisar `IDK_FRONTEND_DIST=/servidor/frontend`, la presencia de `index.html` y el prefijo `/api`.
+- Errores 500 o tiempos de espera: consultar límites de Vercel Functions/Container Runtime y reproducir el caso exacto.
+- Vercel puede iniciar nuevas instancias y detener contenedores inactivos; no hay almacenamiento local persistente garantizado.
+- Consultar los límites del plan y el consumo del Container Runtime antes de publicar en producción.
 
-**Criterio de aprobación:** obtener un URL público real y comprobar las funciones de ambas partes desde la misma dirección antes de cerrar la tarea.
+**Criterio de cierre:** obtener un enlace remoto verificable, comprobar ambas partes por navegador y API y registrar el despliegue final en `README.md` con su commit.
