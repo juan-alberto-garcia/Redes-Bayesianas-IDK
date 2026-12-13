@@ -1,6 +1,6 @@
 # Redes Bayesianas IDK
 
-Aplicación web para crear, visualizar, modificar y consultar redes bayesianas discretas mediante eliminación de variables. El repositorio oficial contiene la entrega de la Parte 1 y sus cambios de integración. [Redes-Bayesianas-IDK](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK)
+Aplicación web para construir, consultar y resolver redes bayesianas discretas (Parte 1) y modelos ocultos de Markov, HMM (Parte 2), mediante una interfaz React y un backend FastAPI. [Redes-Bayesianas-IDK](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK)
 
 **Materia:** Modelos Probabilistas  
 **Carrera:** Ingeniería en Computación  
@@ -8,7 +8,7 @@ Aplicación web para crear, visualizar, modificar y consultar redes bayesianas d
 **Equipo:** Juan Alberto Garcia Chavez, Edson Alejandro Sáyago Morales, Obed Alberto González Robledo y Francisco Rafael Hurtado Guzmán.  
 **Entrega original:** 3 de noviembre de 2026
 
-**Revisión documental:** 9 de diciembre de 2026
+**Actualización de integración:** 12 de diciembre de 2026 · **Entrega prevista de la Parte 2:** 14 de diciembre de 2026
 
 ## Descripción
 
@@ -24,7 +24,7 @@ La Parte 1 comenzó con FastAPI y el motor de eliminación de variables en `serv
 
 La reorganización modular separó el motor bayesiano y reservó la ubicación del backend y de las pruebas para modelos ocultos de Markov (HMM). El PR #8 integró la portada, la navegación entre módulos y la interfaz basada en Redes-Bayesianas-Vercel. La aplicación conserva el estado de los módulos abiertos al alternar entre ellos durante la sesión. [Reorganización modular](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c187f7b) · [PR #8](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/8)
 
-La interfaz HMM permite elegir Evaluación o Decodificación y editar el modelo y la secuencia de observaciones. Al solicitar un cálculo, muestra que la conexión con la API de IDK está pendiente. La ejecución de Forward, Backward y Viterbi depende de integrar el backend. La propuesta de algoritmos y pruebas de Francisco Rafael Hurtado Guzmán sigue en revisión. [PR #7](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/7)
+La Parte 2 integra modelos ocultos de Markov (HMM) con el endpoint `POST /api/hmm/resolver`, algoritmos Forward, Backward y Viterbi y selección de modo automático o manual. En Evaluación se muestran los resultados Forward y Backward; en Decodificación se obtiene la trayectoria más probable mediante Viterbi. También existe ejecución manual de Backward. Los cálculos se presentan con probabilidad, logaritmos y tablas por paso. El selector de la actividad 4 permanece integrado, y la interfaz conserva el modelo al cambiar de opción. El backend de Francisco se fusionó en el [PR #11](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/11) y la integración de modos y resultados de Edson en el [PR #12](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/12). Las correcciones finales de validación, selección y entradas duplicadas quedaron registradas en commits separados y en el [informe de verificación](documentacion/pruebas/informe-correcciones-entrega.md).
 
 ## Funcionalidades
 
@@ -43,6 +43,9 @@ La interfaz HMM permite elegir Evaluación o Decodificación y editar el modelo 
 - Comparación y recuperación de resultados.
 - Reportes imprimibles en formato A4.
 - Interfaz accesible desde navegadores de computadora y Android.
+- Módulo HMM: Evaluación (Forward y Backward), Decodificación (Viterbi), Backward manual y selección automática según el objetivo.
+- Edición de estados, símbolos y matrices HMM π, A y B; validación de distribuciones y de nombres de símbolos duplicados.
+- Resultados HMM con probabilidad, logaritmo y tablas de cálculo por paso.
 
 ## Tecnologías
 
@@ -98,7 +101,7 @@ Redes-Bayesianas-IDK/
 └── README.md
 ```
 
-`Backend/aplicacion/main.py` reúne las rutas de FastAPI y monta el router bayesiano. `Frontend/src/App.tsx` abre los módulos, cuyos componentes residen en `Frontend/src/modulos/`. Los servicios comunes de API e historial se encuentran en `Frontend/src/servicios/`.
+`Backend/aplicacion/main.py` reúne las rutas de FastAPI y monta los routers de Redes Bayesianas y HMM. `Frontend/src/App.tsx` abre los módulos, cuyos componentes residen en `Frontend/src/modulos/`. Los servicios comunes de API e historial se encuentran en `Frontend/src/servicios/`.
 
 ## Requisitos
 
@@ -132,7 +135,7 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Abre la interfaz en el puerto 5173 y elige **Redes Bayesianas**. La etiqueta **Backend conectado** confirma que Vite puede pasar solicitudes a FastAPI. Mantén ambas terminales abiertas durante el uso. [Abrir IDK](http://localhost:5173)
+Abre la interfaz en el puerto 5173 y elige **Redes Bayesianas** o **Modelos Ocultos de Markov**. La etiqueta **Backend conectado** confirma que Vite puede pasar solicitudes a FastAPI. Mantén ambas terminales abiertas durante el uso. [Abrir IDK](http://localhost:5173)
 
 El archivo `package-lock.json` de la versión revisada no incluye todas las dependencias de `package.json`. La instalación limpia se verificó con `npm install`. Usa ese comando hasta que se sincronice el archivo de bloqueo en el repositorio oficial.
 
@@ -189,6 +192,7 @@ El módulo bayesiano envía solicitudes JSON de ruta relativa mediante `Frontend
 | GET | `/estado` | Estado del servidor |
 | POST | `/api/validar` | Validación de redes |
 | POST | `/api/inferir` | Inferencia probabilística |
+| POST | `/api/hmm/resolver` | Evaluación, decodificación y ejecución Backward de un HMM; modo automático o manual |
 
 ## Formato JSON
 
@@ -264,7 +268,22 @@ Estos siete ejemplos y el selector original fueron aportados por Obed y adaptado
 
 ## Ejecutar las pruebas
 
-Desde `Backend` en PowerShell, con las dependencias ya instaladas.
+Para comprobar toda la suite del backend, incluyendo Redes Bayesianas, HMM y pruebas de integración, ejecuta desde `Backend` en PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider
+```
+
+Para ejecutar las regresiones del frontend desde la raíz del repositorio:
+
+```powershell
+npm.cmd --prefix .\Frontend test
+npm.cmd --prefix .\Frontend run build
+```
+
+En la auditoría local de la integración de la Parte 2 se reportaron 63/63 pruebas de backend, 5/5 regresiones del frontend, 44/44 controles HTTP con cada transporte (TestClient y Uvicorn), 27/27 controles de borde en navegador, build TypeScript correcto y el ejercicio 7 contrastado mediante enumeración de 625 trayectorias. Son resultados del entorno Windows documentado; no equivalen a una ejecución automática de CI en GitHub. Consulta el [informe de correcciones y verificación](documentacion/pruebas/informe-correcciones-entrega.md).
+
+Para reproducir las pruebas históricas de `unittest` de la Parte 1, desde `Backend` en PowerShell, con las dependencias ya instaladas.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s pruebas -p 'test_*.py' -v
@@ -308,6 +327,7 @@ El índice reúne la arquitectura, el estado de cada módulo, las pruebas y los 
 - [Memoria Técnica.pdf](documentacion/entregables/Memoria%20T%C3%A9cnica.pdf)
 - [Manual de Usuario.pdf](documentacion/entregables/Manual%20de%20Usuario.pdf)
 - [Registro de pruebas](documentacion/pruebas.md)
+- [Informe de correcciones finales de la Parte 2](documentacion/pruebas/informe-correcciones-entrega.md)
 
 ## Integrantes y contribuciones
 
@@ -319,6 +339,8 @@ El índice reúne la arquitectura, el estado de cada módulo, las pruebas y los 
 
 **Francisco:** verificador matemático independiente y sus pruebas, limpieza de archivos e integración inicial de múltiples evidencias y JSON en los PR #1 y #3.
 
+**Parte 2:** Juan Alberto integró el selector de tipo de problema (actividad 4) y coordinó las correcciones finales y su verificación con Codex; Francisco desarrolló los algoritmos Forward, Backward y Viterbi y el backend HMM (PR #11); Edson implementó la selección de modos y presentación de resultados (PR #12). Las correcciones finales del backend y frontend están identificadas por commits propios, sin atribuirse la implementación original de otros integrantes. La asignación original de las actividades 5 y 6 a Edson y Obed no sustituye la verificación de contribuciones reales mediante commits.
+
 La trazabilidad de la Parte 1 registra los commits, el alcance de cada cambio y sus evidencias. [Contribuciones del equipo](documentacion/contribuciones.md)
 
 ## Relación con Vercel
@@ -327,6 +349,8 @@ El PR #8 adaptó la interfaz de `Redes-Bayesianas-Vercel` a IDK. El repositorio 
 
 ## Limitaciones conocidas
 
+- La segunda parte se verificó localmente en Windows 11 con FastAPI, Vite y Edge; no se dispone de una comprobación de CI en GitHub para esos mismos commits.
+- El informe de correcciones registra seis advertencias de lint preexistentes y un residuo decimal menor que `1e-12` en una secuencia larga.
 - Falta una prueba completa de compatibilidad GNU/Linux.
 - El comparador automático auxiliar de la entrega original quedó inconcluso. El registro distingue ese intento de la comparación reproducida en esta revisión.
 - Los factores grandes se muestran resumidos en los reportes PDF.
