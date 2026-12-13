@@ -5,6 +5,7 @@ WORKDIR /frontend
 COPY Frontend/package.json Frontend/package-lock.json ./
 RUN npm ci
 COPY Frontend/ ./
+RUN npm test
 RUN npm run build
 
 FROM python:3.12-slim
