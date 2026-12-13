@@ -1,0 +1,13 @@
+.git
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.env
+**/.env.*
+**/*.log
+Backend/pruebas
+Frontend/pruebas
+documentacion
+verificador_independiente

@@ -1,0 +1,792 @@
+{
+  "bordes": {
+    "tests": 27,
+    "pass": 27,
+    "fail": 0,
+    "pageErrors": [],
+    "requestFailures": [],
+    "console": [],
+    "scriptingErrors": []
+  },
+  "recorrido": {
+    "base": "http://127.0.0.1:18082",
+    "browser": "159.0.4402.55",
+    "checks": [
+      {
+        "case": "actividad-4",
+        "what": "tarjetas originales disponibles y formulario oculto al iniciar",
+        "pass": true
+      },
+      {
+        "case": "actividad-4",
+        "what": "Enter selecciona Evaluación y muestra el formulario",
+        "pass": true
+      },
+      {
+        "case": "actividad-4",
+        "what": "clic en Decodificación marca tarjeta y preserva el modelo y la secuencia",
+        "pass": true
+      },
+      {
+        "case": "actividad-4",
+        "what": "navegación hacia Bayes y vuelta retiene selección y datos",
+        "pass": true
+      },
+      {
+        "case": "actividad-4",
+        "what": "seleccionar Decodificación y resolver con los valores predeterminados ejecuta Viterbi",
+        "pass": true,
+        "details": {
+          "cardPressed": "true",
+          "controlObjective": "secuencia_estados",
+          "sentMode": "auto",
+          "algorithm": "viterbi",
+          "shown": "Resultado de decodificación"
+        }
+      },
+      {
+        "case": "auto-evaluacion",
+        "what": "JSON de mismo origen y HTTP 200",
+        "pass": true
+      },
+      {
+        "case": "auto-evaluacion",
+        "what": "pi y matrices se transmiten como mapas por nombre",
+        "pass": true
+      },
+      {
+        "case": "auto-evaluacion",
+        "what": "modo y objetivo que eligió el usuario llegan al backend",
+        "pass": true,
+        "details": {
+          "sentMode": "auto",
+          "sentObjective": "probabilidad_secuencia"
+        }
+      },
+      {
+        "case": "auto-evaluacion",
+        "what": "FastAPI ejecuta el algoritmo y reconoce automaticidad correctos",
+        "pass": true,
+        "details": {
+          "expectedAlgorithm": "forward_backward",
+          "receivedAlgorithm": "forward_backward",
+          "automatic": true
+        }
+      },
+      {
+        "case": "auto-evaluacion",
+        "what": "la interfaz muestra los metadatos de selección devueltos",
+        "pass": true
+      },
+      {
+        "case": "auto-evaluacion",
+        "what": "probabilidades y logaritmos mostrados coinciden con FastAPI",
+        "pass": true,
+        "details": [
+          {
+            "title": "Probabilidad con Forward",
+            "linear": "0.00909798",
+            "log": "Logaritmo natural -4.699702868"
+          },
+          {
+            "title": "Probabilidad con Backward",
+            "linear": "0.00909798",
+            "log": "Logaritmo natural -4.699702868"
+          }
+        ]
+      },
+      {
+        "case": "auto-evaluacion",
+        "what": "tabla(s) de cálculo y encabezados coinciden con FastAPI y la solicitud",
+        "pass": true,
+        "details": [
+          "Tabla Forward (α por estado y paso)",
+          "Tabla Backward (β por estado y paso)"
+        ]
+      },
+      {
+        "case": "auto-evaluacion",
+        "what": "referencia exacta ejercicio 7: Forward y Backward = 0.00909798",
+        "pass": true
+      },
+      {
+        "case": "auto-decodificacion",
+        "what": "JSON de mismo origen y HTTP 200",
+        "pass": true
+      },
+      {
+        "case": "auto-decodificacion",
+        "what": "pi y matrices se transmiten como mapas por nombre",
+        "pass": true
+      },
+      {
+        "case": "auto-decodificacion",
+        "what": "modo y objetivo que eligió el usuario llegan al backend",
+        "pass": true,
+        "details": {
+          "sentMode": "auto",
+          "sentObjective": "secuencia_estados"
+        }
+      },
+      {
+        "case": "auto-decodificacion",
+        "what": "FastAPI ejecuta el algoritmo y reconoce automaticidad correctos",
+        "pass": true,
+        "details": {
+          "expectedAlgorithm": "viterbi",
+          "receivedAlgorithm": "viterbi",
+          "automatic": true
+        }
+      },
+      {
+        "case": "auto-decodificacion",
+        "what": "la interfaz muestra los metadatos de selección devueltos",
+        "pass": true
+      },
+      {
+        "case": "auto-decodificacion",
+        "what": "probabilidades y logaritmos mostrados coinciden con FastAPI",
+        "pass": true,
+        "details": [
+          {
+            "title": "Probabilidad conjunta de la trayectoria",
+            "linear": "0.0002304",
+            "log": "Logaritmo natural -8.375693629"
+          }
+        ]
+      },
+      {
+        "case": "auto-decodificacion",
+        "what": "tabla(s) de cálculo y encabezados coinciden con FastAPI y la solicitud",
+        "pass": true,
+        "details": [
+          "Tabla Viterbi (mejor trayectoria parcial)"
+        ]
+      },
+      {
+        "case": "auto-decodificacion",
+        "what": "trayectoria visible coincide con FastAPI",
+        "pass": true,
+        "details": [
+          "Caminando → Caminando → Corriendo → Corriendo"
+        ]
+      },
+      {
+        "case": "auto-decodificacion",
+        "what": "referencia exacta ejercicio 7: Viterbi 0.0002304 y trayectoria",
+        "pass": true
+      },
+      {
+        "case": "manual-evaluacion",
+        "what": "JSON de mismo origen y HTTP 200",
+        "pass": true
+      },
+      {
+        "case": "manual-evaluacion",
+        "what": "pi y matrices se transmiten como mapas por nombre",
+        "pass": true
+      },
+      {
+        "case": "manual-evaluacion",
+        "what": "modo y objetivo que eligió el usuario llegan al backend",
+        "pass": true,
+        "details": {
+          "sentMode": "evaluacion",
+          "sentObjective": null
+        }
+      },
+      {
+        "case": "manual-evaluacion",
+        "what": "FastAPI ejecuta el algoritmo y reconoce automaticidad correctos",
+        "pass": true,
+        "details": {
+          "expectedAlgorithm": "forward_backward",
+          "receivedAlgorithm": "forward_backward",
+          "automatic": false
+        }
+      },
+      {
+        "case": "manual-evaluacion",
+        "what": "la interfaz muestra los metadatos de selección devueltos",
+        "pass": true
+      },
+      {
+        "case": "manual-evaluacion",
+        "what": "probabilidades y logaritmos mostrados coinciden con FastAPI",
+        "pass": true,
+        "details": [
+          {
+            "title": "Probabilidad con Forward",
+            "linear": "0.00909798",
+            "log": "Logaritmo natural -4.699702868"
+          },
+          {
+            "title": "Probabilidad con Backward",
+            "linear": "0.00909798",
+            "log": "Logaritmo natural -4.699702868"
+          }
+        ]
+      },
+      {
+        "case": "manual-evaluacion",
+        "what": "tabla(s) de cálculo y encabezados coinciden con FastAPI y la solicitud",
+        "pass": true,
+        "details": [
+          "Tabla Forward (α por estado y paso)",
+          "Tabla Backward (β por estado y paso)"
+        ]
+      },
+      {
+        "case": "manual-evaluacion",
+        "what": "referencia exacta ejercicio 7: Forward y Backward = 0.00909798",
+        "pass": true
+      },
+      {
+        "case": "manual-backward",
+        "what": "JSON de mismo origen y HTTP 200",
+        "pass": true
+      },
+      {
+        "case": "manual-backward",
+        "what": "pi y matrices se transmiten como mapas por nombre",
+        "pass": true
+      },
+      {
+        "case": "manual-backward",
+        "what": "modo y objetivo que eligió el usuario llegan al backend",
+        "pass": true,
+        "details": {
+          "sentMode": "backward",
+          "sentObjective": null
+        }
+      },
+      {
+        "case": "manual-backward",
+        "what": "FastAPI ejecuta el algoritmo y reconoce automaticidad correctos",
+        "pass": true,
+        "details": {
+          "expectedAlgorithm": "backward",
+          "receivedAlgorithm": "backward",
+          "automatic": false
+        }
+      },
+      {
+        "case": "manual-backward",
+        "what": "la interfaz muestra los metadatos de selección devueltos",
+        "pass": true
+      },
+      {
+        "case": "manual-backward",
+        "what": "probabilidades y logaritmos mostrados coinciden con FastAPI",
+        "pass": true,
+        "details": [
+          {
+            "title": "Probabilidad con Backward",
+            "linear": "0.00909798",
+            "log": "Logaritmo natural -4.699702868"
+          }
+        ]
+      },
+      {
+        "case": "manual-backward",
+        "what": "tabla(s) de cálculo y encabezados coinciden con FastAPI y la solicitud",
+        "pass": true,
+        "details": [
+          "Tabla Backward (β por estado y paso)"
+        ]
+      },
+      {
+        "case": "manual-backward",
+        "what": "Backward no muestra trayectoria ni una tabla de Viterbi",
+        "pass": true
+      },
+      {
+        "case": "manual-backward",
+        "what": "referencia exacta ejercicio 7: Backward = 0.00909798",
+        "pass": true
+      },
+      {
+        "case": "manual-decodificacion",
+        "what": "JSON de mismo origen y HTTP 200",
+        "pass": true
+      },
+      {
+        "case": "manual-decodificacion",
+        "what": "pi y matrices se transmiten como mapas por nombre",
+        "pass": true
+      },
+      {
+        "case": "manual-decodificacion",
+        "what": "modo y objetivo que eligió el usuario llegan al backend",
+        "pass": true,
+        "details": {
+          "sentMode": "decodificacion",
+          "sentObjective": null
+        }
+      },
+      {
+        "case": "manual-decodificacion",
+        "what": "FastAPI ejecuta el algoritmo y reconoce automaticidad correctos",
+        "pass": true,
+        "details": {
+          "expectedAlgorithm": "viterbi",
+          "receivedAlgorithm": "viterbi",
+          "automatic": false
+        }
+      },
+      {
+        "case": "manual-decodificacion",
+        "what": "la interfaz muestra los metadatos de selección devueltos",
+        "pass": true
+      },
+      {
+        "case": "manual-decodificacion",
+        "what": "probabilidades y logaritmos mostrados coinciden con FastAPI",
+        "pass": true,
+        "details": [
+          {
+            "title": "Probabilidad conjunta de la trayectoria",
+            "linear": "0.0002304",
+            "log": "Logaritmo natural -8.375693629"
+          }
+        ]
+      },
+      {
+        "case": "manual-decodificacion",
+        "what": "tabla(s) de cálculo y encabezados coinciden con FastAPI y la solicitud",
+        "pass": true,
+        "details": [
+          "Tabla Viterbi (mejor trayectoria parcial)"
+        ]
+      },
+      {
+        "case": "manual-decodificacion",
+        "what": "trayectoria visible coincide con FastAPI",
+        "pass": true,
+        "details": [
+          "Caminando → Caminando → Corriendo → Corriendo"
+        ]
+      },
+      {
+        "case": "manual-decodificacion",
+        "what": "referencia exacta ejercicio 7: Viterbi 0.0002304 y trayectoria",
+        "pass": true
+      },
+      {
+        "case": "auto-backward",
+        "what": "JSON de mismo origen y HTTP 200",
+        "pass": true
+      },
+      {
+        "case": "auto-backward",
+        "what": "pi y matrices se transmiten como mapas por nombre",
+        "pass": true
+      },
+      {
+        "case": "auto-backward",
+        "what": "modo y objetivo que eligió el usuario llegan al backend",
+        "pass": true,
+        "details": {
+          "sentMode": "auto",
+          "sentObjective": "backward"
+        }
+      },
+      {
+        "case": "auto-backward",
+        "what": "FastAPI ejecuta el algoritmo y reconoce automaticidad correctos",
+        "pass": true,
+        "details": {
+          "expectedAlgorithm": "backward",
+          "receivedAlgorithm": "backward",
+          "automatic": true
+        }
+      },
+      {
+        "case": "auto-backward",
+        "what": "la interfaz muestra los metadatos de selección devueltos",
+        "pass": true
+      },
+      {
+        "case": "auto-backward",
+        "what": "probabilidades y logaritmos mostrados coinciden con FastAPI",
+        "pass": true,
+        "details": [
+          {
+            "title": "Probabilidad con Backward",
+            "linear": "0.00909798",
+            "log": "Logaritmo natural -4.699702868"
+          }
+        ]
+      },
+      {
+        "case": "auto-backward",
+        "what": "tabla(s) de cálculo y encabezados coinciden con FastAPI y la solicitud",
+        "pass": true,
+        "details": [
+          "Tabla Backward (β por estado y paso)"
+        ]
+      },
+      {
+        "case": "auto-backward",
+        "what": "Backward no muestra trayectoria ni una tabla de Viterbi",
+        "pass": true
+      },
+      {
+        "case": "auto-backward",
+        "what": "referencia exacta ejercicio 7: Backward = 0.00909798",
+        "pass": true
+      },
+      {
+        "case": "observacion-invalida",
+        "what": "HTTP 422 y mensaje de error de FastAPI visible",
+        "pass": true
+      },
+      {
+        "case": "probabilidad-cero-evaluacion",
+        "what": "probabilidades y logaritmos mostrados coinciden con FastAPI",
+        "pass": true,
+        "details": [
+          {
+            "title": "Probabilidad con Forward",
+            "linear": "0",
+            "log": "Logaritmo natural −∞"
+          },
+          {
+            "title": "Probabilidad con Backward",
+            "linear": "0",
+            "log": "Logaritmo natural −∞"
+          }
+        ]
+      },
+      {
+        "case": "probabilidad-cero-evaluacion",
+        "what": "tabla(s) de cálculo y encabezados coinciden con FastAPI y la solicitud",
+        "pass": true,
+        "details": [
+          "Tabla Forward (α por estado y paso)",
+          "Tabla Backward (β por estado y paso)"
+        ]
+      },
+      {
+        "case": "probabilidad-cero-evaluacion",
+        "what": "letrero de probabilidad cero, números 0 y ln −∞",
+        "pass": true
+      },
+      {
+        "case": "probabilidad-cero-decodificacion",
+        "what": "probabilidades y logaritmos mostrados coinciden con FastAPI",
+        "pass": true,
+        "details": [
+          {
+            "title": "Probabilidad conjunta de la trayectoria",
+            "linear": "0",
+            "log": "Logaritmo natural −∞"
+          }
+        ]
+      },
+      {
+        "case": "probabilidad-cero-decodificacion",
+        "what": "tabla(s) de cálculo y encabezados coinciden con FastAPI y la solicitud",
+        "pass": true,
+        "details": [
+          "Tabla Viterbi (mejor trayectoria parcial)"
+        ]
+      },
+      {
+        "case": "probabilidad-cero-decodificacion",
+        "what": "trayectoria visible coincide con FastAPI",
+        "pass": true,
+        "details": []
+      },
+      {
+        "case": "probabilidad-cero-decodificacion",
+        "what": "letrero de probabilidad cero, números 0 y ln −∞",
+        "pass": true
+      },
+      {
+        "case": "actividad-4-movil",
+        "what": "selección táctil y datos conservados, sin desbordamiento horizontal de la página",
+        "pass": true
+      }
+    ],
+    "tarjetasPorModo": [
+      {
+        "caso": "auto-evaluacion",
+        "seleccion": {
+          "evaluacion": "true",
+          "decodificacion": "false"
+        },
+        "esperada": "Evaluación",
+        "pasa": true
+      },
+      {
+        "caso": "auto-decodificacion",
+        "seleccion": {
+          "evaluacion": "false",
+          "decodificacion": "true"
+        },
+        "esperada": "Decodificación",
+        "pasa": true
+      },
+      {
+        "caso": "manual-evaluacion",
+        "seleccion": {
+          "evaluacion": "true",
+          "decodificacion": "false"
+        },
+        "esperada": "Evaluación",
+        "pasa": true
+      },
+      {
+        "caso": "manual-backward",
+        "seleccion": {
+          "evaluacion": "true",
+          "decodificacion": "false"
+        },
+        "esperada": "Evaluación",
+        "pasa": true
+      },
+      {
+        "caso": "manual-decodificacion",
+        "seleccion": {
+          "evaluacion": "false",
+          "decodificacion": "true"
+        },
+        "esperada": "Decodificación",
+        "pasa": true
+      },
+      {
+        "caso": "auto-backward",
+        "seleccion": {
+          "evaluacion": "true",
+          "decodificacion": "false"
+        },
+        "esperada": "Evaluación",
+        "pasa": true
+      },
+      {
+        "caso": "manual Backward y la misma tarjeta Evaluación conservan Backward",
+        "pasa": true,
+        "observado": "backward"
+      },
+      {
+        "caso": "en manual, pulsar la tarjeta opuesta cambia a Decodificación",
+        "pasa": true,
+        "observado": "decodificacion"
+      },
+      {
+        "caso": "en manual, pulsar Evaluación cambia de Decodificación a Evaluación",
+        "pasa": true,
+        "observado": "evaluacion"
+      },
+      {
+        "caso": "volver a Automático restaura el objetivo anterior y conserva la edición",
+        "pasa": true,
+        "observado": "backward"
+      }
+    ],
+    "console": [
+      {
+        "scope": "desktop",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      }
+    ],
+    "pageErrors": [],
+    "requestsFailed": [],
+    "failedResponses": [
+      {
+        "scope": "desktop",
+        "url": "http://127.0.0.1:18082/api/hmm/resolver",
+        "status": 422
+      }
+    ]
+  },
+  "bayes_y_validacion": {
+    "origin": "http://127.0.0.1:18082",
+    "browser": {
+      "version": "159.0.4402.55"
+    },
+    "cases": [
+      {
+        "caption": "Etiqueta Backend conectado",
+        "passed": true
+      },
+      {
+        "caption": "Grafo de tres nodos carga",
+        "passed": true,
+        "observed": [
+          "Lluvia(Lluvia)",
+          "Aspersor(Aspersor)",
+          "Césped Mojado(CespedMojado)"
+        ]
+      },
+      {
+        "caption": "Validación bayesiana 200 desde el mismo origen",
+        "passed": true,
+        "observed": {
+          "valida": true,
+          "mensaje": "Red bayesiana valida"
+        }
+      },
+      {
+        "caption": "Posterior y evidencia bayesianos correctos",
+        "passed": true,
+        "observed": {
+          "values": [
+            "35.77%",
+            "64.23%"
+          ],
+          "evidencia": 0.44838000000000006,
+          "esperado": {
+            "posterior": 0.35768767563227616,
+            "evidenceProbability": 0.4483800000000001
+          }
+        }
+      },
+      {
+        "caption": "Consulta guardada en historial local",
+        "passed": true
+      },
+      {
+        "caption": "Bayes preserva nodo agregado al alternar módulos",
+        "passed": true,
+        "observed": [
+          "Lluvia",
+          "Aspersor",
+          "CespedMojado",
+          "N1"
+        ]
+      },
+      {
+        "caption": "HMM muestra diagnóstico HTTP 422 y no presenta resultado",
+        "passed": true,
+        "observed": {
+          "Api": "La observación 'NoExiste' no pertenece al modelo.",
+          "UI": "La observación 'NoExiste' no pertenece al modelo."
+        }
+      },
+      {
+        "caption": "HMM muestra cero exacto con modelo válido",
+        "passed": true,
+        "observed": {
+          "Api": {
+            "probabilidad": 0,
+            "log_probabilidad": null,
+            "tabla_log": [
+              [
+                null
+              ]
+            ]
+          },
+          "UI": "El modelo asigna probabilidad cero a esta secuencia."
+        }
+      },
+      {
+        "caption": "Sin errores JS no capturados ni fallas de transporte",
+        "passed": true,
+        "observed": {
+          "JavaScript": [],
+          "transporte": []
+        }
+      }
+    ],
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      }
+    ],
+    "page_errors": [],
+    "request_failures": []
+  },
+  "manual": {
+    "origin": "http://127.0.0.1:18082",
+    "browser": "159.0.4402.55",
+    "capturas": [
+      "portada.png",
+      "redes-bayesianas.png",
+      "consulta-bayesiana.png",
+      "historial.png",
+      "hmm-selector.png",
+      "hmm-evaluacion.png",
+      "hmm-decodificacion.png"
+    ],
+    "responses": [
+      {
+        "path": "/",
+        "status": 200
+      },
+      {
+        "path": "/assets/index-Cz8N-JXl.css",
+        "status": 200
+      },
+      {
+        "path": "/assets/index-7fL63YzZ.js",
+        "status": 200
+      },
+      {
+        "path": "/idk.png",
+        "status": 200
+      },
+      {
+        "path": "/estado",
+        "status": 200
+      },
+      {
+        "path": "/api/validar",
+        "status": 200
+      },
+      {
+        "path": "/idk.png",
+        "status": 200
+      },
+      {
+        "path": "/api/inferir",
+        "status": 200
+      },
+      {
+        "path": "/assets/FIE-nE_E29EI.png",
+        "status": 200
+      },
+      {
+        "path": "/assets/UMSNH-CJc5-TSM.png",
+        "status": 200
+      },
+      {
+        "path": "/idk.png",
+        "status": 200
+      },
+      {
+        "path": "/api/hmm/resolver",
+        "status": 200
+      },
+      {
+        "path": "/api/hmm/resolver",
+        "status": 200
+      },
+      {
+        "path": "/",
+        "status": 200
+      },
+      {
+        "path": "/assets/index-7fL63YzZ.js",
+        "status": 200
+      },
+      {
+        "path": "/assets/index-Cz8N-JXl.css",
+        "status": 200
+      },
+      {
+        "path": "/idk.png",
+        "status": 200
+      },
+      {
+        "path": "/estado",
+        "status": 200
+      }
+    ],
+    "pageErrors": [],
+    "recarga": "Portada y consulta persistida en historial"
+  }
+}

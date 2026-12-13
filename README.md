@@ -74,6 +74,7 @@ Redes-Bayesianas-IDK/
 │   │   ├── hmm/
 │   │   └── integracion/
 │   ├── requirements.txt
+│   ├── requirements-runtime.txt
 │   └── Dockerfile
 ├── Frontend/
 │   ├── src/
@@ -131,13 +132,13 @@ En otra terminal de PowerShell, desde la raíz del repositorio.
 
 ```powershell
 cd Frontend
-npm.cmd install
+npm.cmd ci
 npm.cmd run dev
 ```
 
 Abre la interfaz en el puerto 5173 y elige **Redes Bayesianas** o **Modelos Ocultos de Markov**. La etiqueta **Backend conectado** confirma que Vite puede pasar solicitudes a FastAPI. Mantén ambas terminales abiertas durante el uso. [Abrir IDK](http://localhost:5173)
 
-El archivo `package-lock.json` de la versión revisada no incluye todas las dependencias de `package.json`. La instalación limpia se verificó con `npm install`. Usa ese comando hasta que se sincronice el archivo de bloqueo en el repositorio oficial.
+Usa `npm ci` para instalar las versiones de `package-lock.json`.
 
 ## Instalación en GNU/Linux
 
@@ -155,7 +156,7 @@ En otra terminal, desde la raíz del repositorio.
 
 ```bash
 cd Frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -163,33 +164,33 @@ La compatibilidad completa en GNU/Linux sigue pendiente de prueba formal.
 
 ## Ejecución con Docker
 
-Compose inicia el backend. En `compose.yaml`, el servicio `servidor` se construye con `Backend/Dockerfile`. Publica FastAPI en `127.0.0.1:8082` y lo dirige al puerto `8000` del contenedor. Si ya ejecutas Uvicorn localmente en el puerto 8082, detenlo antes de iniciar el servicio de Compose.
-
-Desde la raíz del repositorio.
+Desde la raíz del repositorio, con el motor Docker iniciado.
 
 ```bash
 docker compose up --build -d
 docker compose ps
 ```
 
-Después inicia el frontend con Vite en otra terminal, siguiendo los comandos de Windows o GNU/Linux. Comprueba el estado de FastAPI y abre la interfaz. [Estado](http://127.0.0.1:8082/estado) · [Abrir IDK](http://localhost:5173)
+El servicio `servidor` ejecuta una imagen con FastAPI y el frontend compilado. Uvicorn sirve la portada, los dos módulos y sus API en una sola dirección. [Abrir IDK](http://localhost:8082) · [Estado](http://localhost:8082/estado) · [Swagger](http://localhost:8082/docs)
 
-Para detener el backend de Compose, ejecuta desde la raíz del repositorio.
+Consulta los logs y detén el servicio con estos comandos.
 
 ```bash
+docker compose logs servidor
 docker compose down
 ```
 
-En la revisión de `c60594e` se validó `docker compose config` y se construyó y ejecutó el backend desde una copia del proyecto. La comprobación usó el puerto de host 18082 porque el servicio existente ocupaba el 8082.
+Si el puerto 8082 está ocupado, puedes usar otro con `IDK_PORT`. [Arquitectura y arranque con un puerto alternativo](documentacion/arquitectura/despliegue-unificado.md)
 
 ## API
 
-El módulo bayesiano envía solicitudes JSON de ruta relativa mediante `Frontend/src/servicios/clienteApi.ts`. Durante el desarrollo, `Frontend/vite.config.ts` reenvía `/estado` y `/api` desde el puerto 5173 a FastAPI en `127.0.0.1:8082`. El router de `Backend/aplicacion/redes_bayesianas/rutas.py` usa los modelos del mismo directorio para validar la entrada y devolver el resultado JSON.
+Los dos módulos envían solicitudes JSON de ruta relativa mediante `Frontend/src/servicios/clienteApi.ts`. Durante el desarrollo, `Frontend/vite.config.ts` reenvía `/estado` y `/api` desde el puerto 5173 a FastAPI en `127.0.0.1:8082`. Con Compose, la interfaz y las rutas de FastAPI comparten origen.
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| GET | `/` | Inicio del servidor FastAPI |
+| GET | `/` | Portada de IDK en Docker. Inicio JSON del servidor FastAPI en desarrollo. |
 | GET | `/estado` | Estado del servidor |
+| GET | `/docs` | Documentación interactiva de la API |
 | POST | `/api/validar` | Validación de redes |
 | POST | `/api/inferir` | Inferencia probabilística |
 | POST | `/api/hmm/resolver` | Evaluación, decodificación y ejecución Backward de un HMM; modo automático o manual |
@@ -283,6 +284,8 @@ npm.cmd --prefix .\Frontend run build
 
 En la auditoría local de la integración de la Parte 2 se reportaron 63/63 pruebas de backend, 5/5 regresiones del frontend, 44/44 controles HTTP con cada transporte (TestClient y Uvicorn), 27/27 controles de borde en navegador, build TypeScript correcto y el ejercicio 7 contrastado mediante enumeración de 625 trayectorias. Son resultados del entorno Windows documentado; no equivalen a una ejecución automática de CI en GitHub. Consulta el [informe de correcciones y verificación](documentacion/pruebas/informe-correcciones-entrega.md).
 
+Para el despliegue unificado se repitieron las suites locales y se verificaron ambos módulos contra Uvicorn dentro del contenedor. [Resultados, comandos y evidencias del despliegue](documentacion/pruebas/verificacion-despliegue.md)
+
 Para reproducir las pruebas históricas de `unittest` de la Parte 1, desde `Backend` en PowerShell, con las dependencias ya instaladas.
 
 ```powershell
@@ -297,12 +300,6 @@ Ran 32 tests in 0.739s
 OK
 ```
 
-Para compilar el frontend desde la raíz del repositorio, con sus dependencias instaladas.
-
-```powershell
-npm.cmd --prefix .\Frontend run build
-```
-
 La compilación de integración de C06 registró 194 módulos transformados. El equipo también registró comprobaciones manuales en las doce redes, el historial, los reportes y Android.
 
 En la revisión del 9 de diciembre de 2026 sobre `c60594e` se aprobaron las 32 pruebas del backend y la compilación transformó 195 módulos. También se comprobó que las cinco consultas oficiales coinciden con una enumeración exhaustiva independiente y con los valores históricos redondeados. [Revisión `c60594e`](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c60594ea981507bb8dd3a8d06cc7b882cb26398b) · [Registro de pruebas](documentacion/pruebas.md)
@@ -315,15 +312,16 @@ El verificador independiente de redes bayesianas de la Parte 1 se puede ejecutar
 |---|---|
 | Windows 11 | Probado en la entrega original y en esta revisión |
 | Android mediante navegador | Probado en la entrega original |
-| Docker | Probado en la entrega original y en esta revisión |
+| Docker | Despliegue completo verificado en Docker Desktop con motor Linux |
 | GNU/Linux | Pendiente de verificación completa |
 | macOS | No probado |
 
 ## Documentación
 
-El índice reúne la arquitectura, el estado de cada módulo, las pruebas y los entregables. La memoria y el manual registran la revisión de la Parte 1.
+El índice reúne la arquitectura, los dos módulos, las pruebas y los entregables. Los PDF conservan la revisión académica de la Parte 1 y el manual actualizado describe la aplicación integrada.
 
 - [Índice de documentación](documentacion/README.md)
+- [Manual de la aplicación integrada](documentacion/entregables/manual-aplicacion-integrada.md)
 - [Memoria Técnica.pdf](documentacion/entregables/Memoria%20T%C3%A9cnica.pdf)
 - [Manual de Usuario.pdf](documentacion/entregables/Manual%20de%20Usuario.pdf)
 - [Registro de pruebas](documentacion/pruebas.md)
@@ -345,7 +343,7 @@ La trazabilidad de la Parte 1 registra los commits, el alcance de cada cambio y 
 
 ## Relación con Vercel
 
-El PR #8 adaptó la interfaz de `Redes-Bayesianas-Vercel` a IDK. El repositorio y el despliegue de Vercel se gestionan por separado. IDK se ejecuta con FastAPI y Vite desde su repositorio oficial. [Redes-Bayesianas-IDK](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK)
+El PR #8 adaptó la interfaz de `Redes-Bayesianas-Vercel` a IDK. El repositorio y el despliegue de Vercel se gestionan por separado. El repositorio oficial de IDK contiene ambos módulos y permite ejecutarlos desde FastAPI y Vite en desarrollo, o desde un solo servicio en Docker. [Redes-Bayesianas-IDK](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK)
 
 ## Limitaciones conocidas
 

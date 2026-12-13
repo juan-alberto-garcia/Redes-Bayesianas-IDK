@@ -1,0 +1,20 @@
+Iniciando pruebas...
+Validaci�n de la red: correcta.
+Eliminaci�n de variables: {'b1': 0.7, 'b2': 0.3}
+Enumeraci�n exhaustiva: {'b1': 0.7, 'b2': 0.3}
+Consulta B sin evidencia: {'b1': 0.5, 'b2': 0.5}
+Consulta B con A = a2: {'b1': 0.2, 'b2': 0.8}
+Consulta B con evidencia C = c1: {'b1': 0.5857142857142857, 'b2': 0.4142857142857143}
+Enumeraci�n con evidencia C = c1: {'b1': 0.5857142857142857, 'b2': 0.4142857142857143}
+Pruebas del motor: correctas.
+Errores detectados: ["La probabilidad de ('a1',) en el nodo A debe estar entre 0 y 1.", "La probabilidad de ('a2',) en el nodo A debe estar entre 0 y 1."]
+Prueba de probabilidades incorrectas: correcta.
+Prueba de CPT incompleta: correcta.
+Prueba de ciclo: correcta.
+Prueba de consulta inexistente: correcta.
+Prueba de evidencia inv�lida: correcta.
+Evidencia imposible en inferencia: correcta.
+Evidencia imposible en enumeraci�n: correcta.
+Mensaje: La evidencia proporcionada tiene probabilidad cero. No se puede calcular la distribuci�n posterior.
+Prueba de padres duplicados: correcta.
+Todas las pruebas terminaron.

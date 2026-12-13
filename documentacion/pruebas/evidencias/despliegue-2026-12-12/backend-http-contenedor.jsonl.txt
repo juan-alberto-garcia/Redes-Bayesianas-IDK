@@ -1,0 +1,53 @@
+{"control": "Ejercicio 7 evaluacion: 625 trayectorias", "aprobado": true, "resultado": {"trayectorias": 625, "resultado": {"forward": {"esperado_racional": "454899/50000000", "probabilidad": 0.009097979999999999, "log_probabilidad": -4.6997028681220785, "celdas": 20, "error_absoluto_maximo": 8.881784197001252e-16, "trayectoria": null}, "backward": {"esperado_racional": "454899/50000000", "probabilidad": 0.009097979999999999, "log_probabilidad": -4.6997028681220785, "celdas": 20, "error_absoluto_maximo": 4.440892098500626e-16, "trayectoria": null}}}}
+{"control": "Ejercicio 7 decodificacion: 625 trayectorias", "aprobado": true, "resultado": {"trayectorias": 625, "resultado": {"viterbi": {"esperado_racional": "18/78125", "probabilidad": 0.00023039999999999975, "log_probabilidad": -8.375693629142539, "celdas": 20, "error_absoluto_maximo": 1.7763568394002505e-15, "trayectoria": ["Caminando", "Caminando", "Corriendo", "Corriendo"]}}}}
+{"control": "Tablas p=.1 T=1 evaluacion", "aprobado": true, "resultado": {"forward": {"probabilidad": 0.10000000000000002, "celdas": 1, "error_log": 0.0}, "backward": {"probabilidad": 0.10000000000000002, "celdas": 1, "error_log": 0.0}}}
+{"control": "Tablas p=.1 T=1 backward", "aprobado": true, "resultado": {"backward": {"probabilidad": 0.10000000000000002, "celdas": 1, "error_log": 0.0}}}
+{"control": "Tablas p=.1 T=1 decodificacion", "aprobado": true, "resultado": {"viterbi": {"probabilidad": 0.10000000000000002, "celdas": 1, "error_log": 0.0}}}
+{"control": "Tablas p=.1 T=323 evaluacion", "aprobado": true, "resultado": {"forward": {"probabilidad": 1e-323, "celdas": 323, "error_log": 2.2737367544323206e-12}, "backward": {"probabilidad": 1e-323, "celdas": 323, "error_log": 2.2737367544323206e-12}}}
+{"control": "Tablas p=.1 T=323 backward", "aprobado": true, "resultado": {"backward": {"probabilidad": 1e-323, "celdas": 323, "error_log": 2.2737367544323206e-12}}}
+{"control": "Tablas p=.1 T=323 decodificacion", "aprobado": true, "resultado": {"viterbi": {"probabilidad": 1e-323, "celdas": 323, "error_log": 2.2737367544323206e-12}}}
+{"control": "Tablas p=.1 T=400 evaluacion", "aprobado": true, "resultado": {"forward": {"probabilidad": 0.0, "celdas": 400, "error_log": 3.069544618483633e-12}, "backward": {"probabilidad": 0.0, "celdas": 400, "error_log": 3.069544618483633e-12}}}
+{"control": "Tablas p=.1 T=400 backward", "aprobado": true, "resultado": {"backward": {"probabilidad": 0.0, "celdas": 400, "error_log": 3.069544618483633e-12}}}
+{"control": "Tablas p=.1 T=400 decodificacion", "aprobado": true, "resultado": {"viterbi": {"probabilidad": 0.0, "celdas": 400, "error_log": 3.069544618483633e-12}}}
+{"control": "Tablas p=.1 T=5000 evaluacion", "aprobado": true, "resultado": {"forward": {"probabilidad": 0.0, "celdas": 5000, "error_log": 5.238689482212067e-10}, "backward": {"probabilidad": 0.0, "celdas": 5000, "error_log": 5.238689482212067e-10}}}
+{"control": "Tablas p=.1 T=5000 backward", "aprobado": true, "resultado": {"backward": {"probabilidad": 0.0, "celdas": 5000, "error_log": 5.238689482212067e-10}}}
+{"control": "Tablas p=.1 T=5000 decodificacion", "aprobado": true, "resultado": {"viterbi": {"probabilidad": 0.0, "celdas": 5000, "error_log": 5.238689482212067e-10}}}
+{"control": "Imposibilidad real evaluacion", "aprobado": true, "resultado": {"forward": [[null], [null], [null]], "backward": [[null], [null], [0.0]]}}
+{"control": "Imposibilidad real decodificacion", "aprobado": true, "resultado": {"viterbi": [[null], [null], [null]]}}
+{"control": "Distribuci\u00f3n inv\u00e1lida pi, exceso 5e-10", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La distribuci\u00f3n 'probabilidades iniciales' debe sumar 1."}}
+{"control": "Distribuci\u00f3n inv\u00e1lida transicion, exceso 5e-10", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La distribuci\u00f3n 'transiciones de S1' debe sumar 1."}}
+{"control": "Distribuci\u00f3n inv\u00e1lida emision, exceso 5e-10", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La distribuci\u00f3n 'emisiones de S1' debe sumar 1."}}
+{"control": "Distribuci\u00f3n inv\u00e1lida pi, exceso 9e-10", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La distribuci\u00f3n 'probabilidades iniciales' debe sumar 1."}}
+{"control": "Distribuci\u00f3n inv\u00e1lida transicion, exceso 9e-10", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La distribuci\u00f3n 'transiciones de S1' debe sumar 1."}}
+{"control": "Distribuci\u00f3n inv\u00e1lida emision, exceso 9e-10", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La distribuci\u00f3n 'emisiones de S1' debe sumar 1."}}
+{"control": "Distribuci\u00f3n v\u00e1lida (0.5 + 0.5) pi", "aprobado": true, "resultado": {"forward": 1.0, "backward": 1.0}}
+{"control": "Distribuci\u00f3n v\u00e1lida (0.5 + 0.5) transicion", "aprobado": true, "resultado": {"forward": 1.0, "backward": 1.0}}
+{"control": "Distribuci\u00f3n v\u00e1lida (0.5 + 0.5) emision", "aprobado": true, "resultado": {"forward": 0.5, "backward": 0.5}}
+{"control": "Distribuci\u00f3n exactamente estoc\u00e1stica, T=5000, evaluacion", "aprobado": true, "resultado": {"forward": {"probabilidad": 1.0, "log_probabilidad": 0.0}, "backward": {"probabilidad": 1.0, "log_probabilidad": 0.0}}}
+{"control": "Distribuci\u00f3n exactamente estoc\u00e1stica, T=5000, backward", "aprobado": true, "resultado": {"backward": {"probabilidad": 1.0, "log_probabilidad": 0.0}}}
+{"control": "Distribuci\u00f3n exactamente estoc\u00e1stica, T=5000, decodificacion", "aprobado": true, "resultado": {"viterbi": {"probabilidad": 0.0, "log_probabilidad": -3465.7359027999587}}}
+{"control": "Transici\u00f3n con exceso admitido 5e-13, T=5000 y emisiones seguras", "aprobado": true, "resultado": {"forward": {"probabilidad": 1.0, "log_probabilidad": 0.0}, "backward": {"probabilidad": 1.0, "log_probabilidad": 0.0}}}
+{"control": "HMM-09 literal original", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La solicitud contiene datos inv\u00e1lidos."}}
+{"control": "HMM NaN sin modo inv\u00e1lido", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La distribuci\u00f3n 'probabilidades iniciales' contiene valores no finitos."}}
+{"control": "HMM esquema incompleto", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La solicitud contiene datos inv\u00e1lidos."}}
+{"control": "HMM s\u00edmbolo inexistente", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La observaci\u00f3n 'desconocido' no pertenece al modelo."}}
+{"control": "HMM secuencia vac\u00eda", "aprobado": true, "resultado": {"HTTP": 422, "detail": "Debe proporcionarse al menos una observaci\u00f3n."}}
+{"control": "Bayes /api/validar: esquema incompleto", "aprobado": true, "resultado": {"HTTP": 422, "detail": [{"loc": ["body", "nodos"], "msg": "Field required", "type": "missing"}]}}
+{"control": "Bayes /api/validar: tipo incorrecto", "aprobado": true, "resultado": {"HTTP": 422, "detail": [{"loc": ["body", "nodos"], "msg": "Input should be a valid list", "type": "list_type"}]}}
+{"control": "Bayes /api/validar: JSON malformado", "aprobado": true, "resultado": {"HTTP": 422, "detail": [{"loc": ["body", 9], "msg": "JSON decode error", "type": "json_invalid"}]}}
+{"control": "Bayes /api/inferir: esquema incompleto", "aprobado": true, "resultado": {"HTTP": 422, "detail": [{"loc": ["body", "red"], "msg": "Field required", "type": "missing"}, {"loc": ["body", "variables_consulta"], "msg": "Field required", "type": "missing"}]}}
+{"control": "Bayes /api/inferir: nodo sin campos", "aprobado": true, "resultado": {"HTTP": 422, "detail": [{"loc": ["body", "red", "nodos", 0, "id"], "msg": "Field required", "type": "missing"}, {"loc": ["body", "red", "nodos", 0, "nombre"], "msg": "Field required", "type": "missing"}, {"loc": ["body", "red", "nodos", 0, "estados"], "msg": "Field required", "type": "missing"}, {"loc": ["body", "red", "nodos", 0, "tabla"], "msg": "Field required", "type": "missing"}]}}
+{"control": "Bayes /api/validar: error sem\u00e1ntico", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La red debe tener entre 3 y 10 nodos"}}
+{"control": "Bayes /api/inferir: error sem\u00e1ntico", "aprobado": true, "resultado": {"HTTP": 422, "detail": "La red debe tener entre 3 y 10 nodos"}}
+{"control": "Bayes /api/validar: v\u00e1lido", "aprobado": true, "resultado": {"HTTP": 200, "valida": true, "mensaje": "Red bayesiana valida"}}
+{"control": "Bayes /api/inferir: v\u00e1lido", "aprobado": true, "resultado": {"HTTP": 200, "nombre_red": "Red de control", "variable_consulta": ["A"], "evidencia": {"B": "Si"}, "distribucion": [{"asignacion": {"A": "Si"}, "probabilidad": 0.3}, {"asignacion": {"A": "No"}, "probabilidad": 0.7}], "probabilidad_evidencia": 0.39999999999999997, "orden_eliminacion": ["C"], "pasos": []}}
+{"control": "API conserva rutas", "aprobado": true, "resultado": {"openapi": ["/api/hmm/resolver", "/api/inferir", "/api/validar", "/estado"], "estado": {"estado": "correcto", "aplicacion": "IDK"}}}
+{"control": "Modo HMM auto probabilidad_secuencia", "aprobado": true, "resultado": {"HTTP": 200, "algoritmo": "forward_backward", "seleccion_automatica": true}}
+{"control": "Modo HMM auto secuencia_estados", "aprobado": true, "resultado": {"HTTP": 200, "algoritmo": "viterbi", "seleccion_automatica": true}}
+{"control": "Modo HMM auto backward", "aprobado": true, "resultado": {"HTTP": 200, "algoritmo": "backward", "seleccion_automatica": true}}
+{"control": "Modo HMM evaluacion", "aprobado": true, "resultado": {"HTTP": 200, "algoritmo": "forward_backward", "seleccion_automatica": false}}
+{"control": "Modo HMM backward", "aprobado": true, "resultado": {"HTTP": 200, "algoritmo": "backward", "seleccion_automatica": false}}
+{"control": "Modo HMM decodificacion", "aprobado": true, "resultado": {"HTTP": 200, "algoritmo": "viterbi", "seleccion_automatica": false}}
+{"control": "Portada y recursos de producci\u00f3n", "aprobado": true, "resultado": {"/assets/index-7fL63YzZ.js": {"HTTP": 200, "tipo": "text/javascript; charset=utf-8", "bytes": 479432}, "/assets/index-Cz8N-JXl.css": {"HTTP": 200, "tipo": "text/css; charset=utf-8", "bytes": 58020}}}
+{"control": "Rutas inexistentes sin respuesta de portada", "aprobado": true, "resultado": {"/api/no-existe": 404, "/assets/no-existe.js": 404}}
+{"aprobados": 52, "total": 52, "fallos": 0}

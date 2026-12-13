@@ -6,16 +6,18 @@
 
 **Integración y verificación de la Parte 2** · 12 de diciembre de 2026
 
+**Revisión de despliegue unificado** · 12 de diciembre de 2026
+
 | Documento o sección | Contenido |
 |---|---|
 | [README principal](../README.md) · [Frontend](../Frontend/README.md) | Requisitos, instalación, puertos y uso de la aplicación integrada. |
-| [Redes Bayesianas](redes_bayesianas/README.md) | Rutas del módulo de la Parte 1 y documentación del editor, las consultas y los reportes. |
-| [Arquitectura de la reorganización](arquitectura/README.md) | Puntos de entrada, comunicación y preparación de módulos en `c187f7b`. |
-| [Modelos ocultos de Markov](hmm/README.md) · [Actividad 4](hmm/actividad-4-selector.md) | Estado de HMM, desarrollo del selector de Evaluación y Decodificación y evidencias de la interfaz. |
-| [Organización de pruebas](pruebas/README.md) · [Registro de pruebas](pruebas.md) · [Informe de correcciones finales](pruebas/informe-correcciones-entrega.md) | Cobertura de la Parte 1 y segunda auditoría de HMM con resultados reproducibles de backend, frontend y navegador. |
+| [Redes Bayesianas](redes_bayesianas/README.md) | Arquitectura, eliminación de variables, API y evolución de las funciones de la Parte 1. |
+| [Arquitectura](arquitectura/README.md) · [Despliegue unificado](arquitectura/despliegue-unificado.md) | Organización de ambos módulos, comunicación React–FastAPI y ejecución en un contenedor. |
+| [Modelos ocultos de Markov](hmm/README.md) · [Actividad 4](hmm/actividad-4-selector.md) | Fundamentos, algoritmos, contrato HTTP, modos y evolución del selector. |
+| [Organización de pruebas](pruebas/README.md) · [Registro histórico](pruebas.md) · [Auditoría HMM](pruebas/informe-correcciones-entrega.md) · [Verificación del despliegue](pruebas/verificacion-despliegue.md) | Evidencias por fecha, con pruebas de los dos módulos en el nuevo contenedor. |
 | [Verificador independiente](../verificador_independiente/README.md) | Contraste de la eliminación de variables con enumeración exhaustiva. |
 | [Contribuciones y trazabilidad](contribuciones.md) | Autoría, cambios, commits, pull requests y evidencias. |
-| [Entregables](entregables/README.md) · [Memoria Técnica.pdf](entregables/Memoria%20T%C3%A9cnica.pdf) · [Manual de Usuario.pdf](entregables/Manual%20de%20Usuario.pdf) | Fundamentos, arquitectura, ejercicios y cálculos de referencia, contribuciones e instrucciones de uso con capturas. Ambos PDF corresponden a la revisión de la Parte 1 en `c60594e`. |
+| [Manual de la aplicación integrada](entregables/manual-aplicacion-integrada.md) · [Entregables académicos](entregables/README.md) | Guía de ambos módulos con capturas del contenedor. El índice de entregables conserva los dos PDF de la Parte 1. |
 
 ## Estado de la evolución
 
@@ -26,5 +28,6 @@
 | Reorganización modular | Backend, frontend, pruebas y documentación se agruparon por dominio en `c187f7b`. |
 | Interfaz integrada | El PR #8, integrado en `55bf542`, incorporó la portada y la navegación entre módulos. La aplicación conserva el estado al alternarlos. |
 | Modelos ocultos de Markov | Integrados en los PR #11 y #12: captura de π, A, B y observaciones, selección automática o manual, Forward, Backward y Viterbi mediante `/api/hmm/resolver`, tablas logarítmicas y validación de entradas. Correcciones finales verificadas en `documentacion/pruebas/informe-correcciones-entrega.md`. |
+| Despliegue unificado | Compose reúne la interfaz compilada y FastAPI en un servicio. El navegador accede a ambos módulos y a la API desde el puerto 8082. |
 
 [Revisión de los PDF (`c60594e`)](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c60594e) · [Reorganización (`c187f7b`)](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/c187f7b) · [PR #8](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/8) · [PR #11](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/11) · [PR #12](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/12)
