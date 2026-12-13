@@ -142,6 +142,8 @@ Usa `npm ci` para instalar las versiones de `package-lock.json`.
 
 ## Instalación en GNU/Linux
 
+Esta sección describe el arranque nativo para desarrollo. La ejecución integrada en KDE neon 24.04 se comprobó con Docker Compose. [Reporte de verificación en Linux](documentacion/pruebas/verificacion-linux.md)
+
 En una terminal, desde la raíz del repositorio.
 
 ```bash
@@ -160,7 +162,7 @@ npm ci
 npm run dev
 ```
 
-La compatibilidad completa en GNU/Linux sigue pendiente de prueba formal.
+La ejecución integrada con Uvicorn y Vite en modo nativo queda pendiente de una comprobación de extremo a extremo en GNU/Linux.
 
 ## Ejecución con Docker
 
@@ -177,8 +179,10 @@ Consulta los logs y detén el servicio con estos comandos.
 
 ```bash
 docker compose logs servidor
-docker compose down
+docker compose stop
 ```
+
+Usa `docker compose start` para volver a levantar el contenedor existente sin reconstruir la imagen. Para retirar los contenedores del proyecto, usa `docker compose down`.
 
 Si el puerto 8082 está ocupado, puedes usar otro con `IDK_PORT`. [Arquitectura y arranque con un puerto alternativo](documentacion/arquitectura/despliegue-unificado.md)
 
@@ -313,7 +317,7 @@ El verificador independiente de redes bayesianas de la Parte 1 se puede ejecutar
 | Windows 11 | Probado en la entrega original y en esta revisión |
 | Android mediante navegador | Probado en la entrega original |
 | Docker | Despliegue completo verificado en Docker Desktop con motor Linux |
-| GNU/Linux | Pendiente de verificación completa |
+| GNU/Linux | Verificado con Docker Compose en KDE neon 24.04 (x86_64). La ejecución nativa completa sigue pendiente. [Reporte](documentacion/pruebas/verificacion-linux.md) |
 | macOS | No probado |
 
 ## Documentación
@@ -366,7 +370,7 @@ El proyecto `redes-bayesianas-idk` del equipo UMSNH está conectado a este repos
 
 - La segunda parte se verificó localmente en Windows 11 con FastAPI, Vite y Edge; no se dispone de una comprobación de CI en GitHub para esos mismos commits.
 - El informe de correcciones registra seis advertencias de lint preexistentes y un residuo decimal menor que `1e-12` en una secuencia larga.
-- Falta una prueba completa de compatibilidad GNU/Linux.
+- La verificación en GNU/Linux cubre Docker Compose en KDE neon 24.04 (x86_64). Quedan pendientes el flujo nativo completo y otras distribuciones o arquitecturas. [Alcance de las pruebas en Linux](documentacion/pruebas/verificacion-linux.md)
 - El comparador automático auxiliar de la entrega original quedó inconcluso. El registro distingue ese intento de la comparación reproducida en esta revisión.
 - Los factores grandes se muestran resumidos en los reportes PDF.
 - El historial se almacena localmente en cada origen del navegador. Exporta la red a JSON para conservar cambios sin ejecutar una consulta o para moverla a otro equipo.

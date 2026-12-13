@@ -1,0 +1,97 @@
+Redes Bayesianas IDK · Verificación del 13 de diciembre de 2026 en Linux
+Revisión funcional
+fb1f5c397e3811f45c462754f449d94e61311dec
+
+Entorno local
+PRETTY_NAME="KDE neon User Edition"
+VERSION_ID="24.04"
+VERSION_CODENAME=noble
+UBUNTU_CODENAME=noble
+Linux 7.0.0-38-generic x86_64 GNU/Linux
+git version 2.43.0
+Docker version 29.10.2, build 57d3ebd
+Docker Compose version v5.8.1
+v24.22.3
+Python 3.12.3
+uv 0.13.5 (x86_64-unknown-linux-gnu)
+
+Backend · python -B -m pytest -q -p no:cacheprovider
+...............................................................          [100%]
+  fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+63 passed, 1 warning in 0.79s
+
+Frontend · node --experimental-strip-types --test --test-isolation=none pruebas/hmm.test.mjs
+✔ las tarjetas de Evaluación y Decodificación eligen su objetivo automático y viceversa (1.501852ms)
+✔ Backward se muestra en Evaluación y pulsar de nuevo su tarjeta devuelve el objetivo de probabilidad (0.158147ms)
+✔ cada modo manual resalta la tarjeta del problema que se resuelve (0.173842ms)
+✔ el cliente rechaza dos columnas de emisión con el mismo símbolo antes de enviar HTTP (1.604107ms)
+✔ dos símbolos distintos conservan ambas probabilidades y el modo manual (21.940854ms)
+✔ los ejemplos extraídos de las notas conservan modelos estocásticos válidos (0.319746ms)
+✔ ejercicio 7: la enumeración de 625 trayectorias reproduce Forward y Viterbi verificados (0.425261ms)
+✔ ejercicio 8: Viterbi verifica las 1296 trayectorias y el resultado de las notas (0.694205ms)
+✔ ejercicio 9: la evaluación del modelo inicial uniforme no se confunde con Baum-Welch (2.632338ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.375698
+
+Verificador independiente · python3 -B -m verificador_independiente.pruebas_motor
+Iniciando pruebas...
+Validación de la red: correcta.
+Eliminación de variables: {'b1': 0.7, 'b2': 0.3}
+Enumeración exhaustiva: {'b1': 0.7, 'b2': 0.3}
+Consulta B sin evidencia: {'b1': 0.5, 'b2': 0.5}
+Consulta B con A = a2: {'b1': 0.2, 'b2': 0.8}
+Consulta B con evidencia C = c1: {'b1': 0.5857142857142857, 'b2': 0.4142857142857143}
+Enumeración con evidencia C = c1: {'b1': 0.5857142857142857, 'b2': 0.4142857142857143}
+Pruebas del motor: correctas.
+Errores detectados: ["La probabilidad de ('a1',) en el nodo A debe estar entre 0 y 1.", "La probabilidad de ('a2',) en el nodo A debe estar entre 0 y 1."]
+Prueba de probabilidades incorrectas: correcta.
+Prueba de CPT incompleta: correcta.
+Prueba de ciclo: correcta.
+Prueba de consulta inexistente: correcta.
+Prueba de evidencia inválida: correcta.
+Evidencia imposible en inferencia: correcta.
+Evidencia imposible en enumeración: correcta.
+Mensaje: La evidencia proporcionada tiene probabilidad cero. No se puede calcular la distribución posterior.
+Prueba de padres duplicados: correcta.
+Todas las pruebas terminaron.
+
+HTTP con HTTPX contra el contenedor en 127.0.0.1:8082 · casos existentes
+Cinco ejercicios oficiales por HTTP, con validación, inferencia y enumeración a 1e-12:
+Ejercicio 1: 0.837399960960
+Ejercicio 2: 0.438000000000
+Ejercicio 3: 0.561611374408
+Ejercicio 5: 0.989776896743
+Ejercicio 10: 0.387000000000
+  GET /: HTTP 200
+  GET /estado: HTTP 200
+  Respuesta de estado: {"estado":"correcto","aplicacion":"IDK"}
+  GET /docs: HTTP 200
+  GET /openapi.json: HTTP 200
+testValidarRed
+  POST /api/validar: HTTP 200
+testInferir
+  POST /api/inferir: HTTP 200
+testRedInvalida
+  POST /api/validar: HTTP 422
+testConsultaInexistente
+  POST /api/inferir: HTTP 422
+testSolicitudIncompleta
+  POST /api/inferir: HTTP 422
+testApiHMMForwardAutomatico
+  POST /api/hmm/resolver: HTTP 200
+testApiHMMBackward
+  POST /api/hmm/resolver: HTTP 200
+testApiHMMViterbi
+  POST /api/hmm/resolver: HTTP 200
+testApiHMMObservacionDesconocida
+  POST /api/hmm/resolver: HTTP 422
+testApiHMMObservacionesVacias
+  POST /api/hmm/resolver: HTTP 422
+testApiHMMSolicitudIncompleta
+  POST /api/hmm/resolver: HTTP 422

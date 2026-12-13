@@ -10,13 +10,15 @@
 
 **Publicación de Vercel y ejemplos HMM de las notas** · 12 de diciembre de 2026 (13 de diciembre UTC)
 
+**Verificación en GNU/Linux con Docker Compose** · 13 de diciembre de 2026
+
 | Documento o sección | Contenido |
 |---|---|
 | [README principal](../README.md) · [Frontend](../Frontend/README.md) | Requisitos, instalación, puertos y uso de la aplicación integrada. |
 | [Redes Bayesianas](redes_bayesianas/README.md) | Arquitectura, eliminación de variables, API y evolución de las funciones de la Parte 1. |
 | [Arquitectura](arquitectura/README.md) · [Despliegue unificado](arquitectura/despliegue-unificado.md) · [Publicación en Vercel](arquitectura/despliegue-vercel.md) | Organización de ambos módulos, ejecución Docker local, dominio público y comprobaciones remotas realizadas/pendientes. |
 | [Modelos ocultos de Markov](hmm/README.md) · [Ejercicios de las notas](hmm/ejemplos-notas.md) · [Actividad 4](hmm/actividad-4-selector.md) | Fundamentos, algoritmos, contrato HTTP, modos y ejemplos 7, 8 y 9 de las notas, con límites documentados. |
-| [Organización de pruebas](pruebas/README.md) · [Registro histórico](pruebas.md) · [Auditoría HMM](pruebas/informe-correcciones-entrega.md) · [Verificación del despliegue](pruebas/verificacion-despliegue.md) | Evidencias por fecha, con pruebas de los dos módulos en el nuevo contenedor. |
+| [Organización de pruebas](pruebas/README.md) · [Registro histórico](pruebas.md) · [Auditoría HMM](pruebas/informe-correcciones-entrega.md) · [Verificación del despliegue](pruebas/verificacion-despliegue.md) · [Verificación en GNU/Linux](pruebas/verificacion-linux.md) | Evidencias por fecha y resultados funcionales de ambos módulos con Docker Compose. |
 | [Verificador independiente](../verificador_independiente/README.md) | Contraste de la eliminación de variables con enumeración exhaustiva. |
 | [Contribuciones y trazabilidad](contribuciones.md) | Autoría, cambios, commits, pull requests y evidencias. |
 | [Manual de la aplicación integrada](entregables/manual-aplicacion-integrada.md) · [Entregables académicos](entregables/README.md) | Guía de ambos módulos con capturas del contenedor. El índice de entregables conserva los dos PDF de la Parte 1. |
