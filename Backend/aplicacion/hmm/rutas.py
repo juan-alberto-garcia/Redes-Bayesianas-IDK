@@ -1,3 +1,4 @@
+
 import math
 from fastapi import APIRouter, HTTPException
 from .modelos import (
@@ -14,31 +15,35 @@ from .validacion import validarModeloHMM
 from .forward import algoritmoForward
 from .backward import algoritmoBackward
 from .viterbi import algoritmoViterbi
+
 router = APIRouter()
+
 
 def log_seguro(valor):
     if not math.isfinite(valor):
         return None
     return valor
 
+
 def crear_tabla_log(pasos, estados):
     tabla = []
 
     for paso in pasos:
-        probabilidades = paso["probabilidades"]
+        log_probabilidades = paso["log_probabilidades"]
         fila = []
 
         for estado in estados:
-            valor = probabilidades[estado]
+            valor = log_probabilidades[estado]
 
-            if valor <= 0:
+            if valor is None or not math.isfinite(valor):
                 fila.append(None)
             else:
-                fila.append(math.log(valor))
+                fila.append(valor)
 
         tabla.append(fila)
 
     return tabla
+
 
 def convertir_modelo_api(solicitud):
     estados = solicitud.estados
@@ -56,6 +61,7 @@ def convertir_modelo_api(solicitud):
         probabilidades_transicion=solicitud.transicion,
         probabilidades_emision=solicitud.emision
     )
+
 
 def resolver_api(solicitud):
     modelo = convertir_modelo_api(solicitud)
@@ -167,6 +173,7 @@ def resolver_api(solicitud):
         )
 
     raise ValueError("Modo de resolución no válido.")
+
 
 @router.post(
     "/api/hmm/resolver",

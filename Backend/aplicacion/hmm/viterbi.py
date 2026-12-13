@@ -1,15 +1,11 @@
+
 import math
+
 
 def algoritmoViterbi(modelo, observaciones):
     """
     Encuentra la secuencia de estados ocultos más probable
-    utilizando el algoritmo Viterbi en escala logarítmica.
-
-    Devuelve:
-        probabilidad: probabilidad normal de la trayectoria.
-        log_probabilidad: logaritmo de la probabilidad.
-        secuencia: trayectoria de estados más probable.
-        pasos: operaciones realizadas durante el algoritmo.
+    utilizando Viterbi en escala logarítmica.
     """
     estados = modelo.estados_ocultos
     pasos = []
@@ -17,24 +13,35 @@ def algoritmoViterbi(modelo, observaciones):
     delta = {}
     predecesores = {}
 
+    def crear_paso(observacion, valores_log):
+        return {
+            "observacion": observacion,
+            "probabilidades": {
+                estado: (
+                    0.0 if valores_log[estado] == float("-inf")
+                    else math.exp(valores_log[estado])
+                )
+                for estado in estados
+            },
+            "log_probabilidades": {
+                estado: (
+                    None if valores_log[estado] == float("-inf")
+                    else valores_log[estado]
+                )
+                for estado in estados
+            }
+        }
+
     for estado in estados:
         inicial = modelo.probabilidades_iniciales[estado]
         emision = modelo.probabilidades_emision[estado][observaciones[0]]
+
         if inicial == 0 or emision == 0:
             delta[estado] = float("-inf")
         else:
             delta[estado] = math.log(inicial) + math.log(emision)
 
-    pasos.append({
-        "observacion": observaciones[0],
-        "probabilidades": {
-            estado: (
-                0.0 if delta[estado] == float("-inf")
-                else math.exp(delta[estado])
-            )
-            for estado in estados
-        }
-    })
+    pasos.append(crear_paso(observaciones[0], delta))
 
     for indice in range(1, len(observaciones)):
         nuevo_delta = {}
@@ -69,17 +76,7 @@ def algoritmoViterbi(modelo, observaciones):
             predecesores[indice][destino] = mejor_origen
 
         delta = nuevo_delta
-
-        pasos.append({
-            "observacion": observaciones[indice],
-            "probabilidades": {
-                estado: (
-                    0.0 if delta[estado] == float("-inf")
-                    else math.exp(delta[estado])
-                )
-                for estado in estados
-            }
-        })
+        pasos.append(crear_paso(observaciones[indice], delta))
 
     mejor_estado = max(estados, key=lambda estado: delta[estado])
     log_probabilidad = delta[mejor_estado]

@@ -1,4 +1,7 @@
+
 import math
+
+
 def validarModeloHMM(modelo, observaciones):
     """
     Valida la estructura y las probabilidades de un modelo HMM.
@@ -28,13 +31,19 @@ def validarModeloHMM(modelo, observaciones):
     simbolos = set(modelo.observaciones_posibles)
 
     if set(modelo.probabilidades_iniciales.keys()) != estados:
-        raise ValueError("Las probabilidades iniciales deben coincidir con los estados.")
+        raise ValueError(
+            "Las probabilidades iniciales deben coincidir con los estados."
+        )
 
     if set(modelo.probabilidades_transicion.keys()) != estados:
-        raise ValueError("Las transiciones deben estar definidas para todos los estados.")
+        raise ValueError(
+            "Las transiciones deben estar definidas para todos los estados."
+        )
 
     if set(modelo.probabilidades_emision.keys()) != estados:
-        raise ValueError("Las emisiones deben estar definidas para todos los estados.")
+        raise ValueError(
+            "Las emisiones deben estar definidas para todos los estados."
+        )
 
     def validar_distribucion(distribucion, nombre):
         valores = list(distribucion.values())
@@ -44,16 +53,29 @@ def validarModeloHMM(modelo, observaciones):
 
         for valor in valores:
             if not isinstance(valor, (int, float)):
-                raise ValueError(f"La distribución '{nombre}' contiene valores no numéricos.")
+                raise ValueError(
+                    f"La distribución '{nombre}' contiene valores no numéricos."
+                )
 
             if not math.isfinite(valor):
-                raise ValueError(f"La distribución '{nombre}' contiene valores no finitos.")
+                raise ValueError(
+                    f"La distribución '{nombre}' contiene valores no finitos."
+                )
 
             if valor < 0 or valor > 1:
-                raise ValueError(f"La distribución '{nombre}' contiene probabilidades fuera de rango.")
+                raise ValueError(
+                    f"La distribución '{nombre}' contiene probabilidades fuera de rango."
+                )
 
-        if not math.isclose(sum(valores), 1.0, rel_tol=1e-9, abs_tol=1e-9):
-            raise ValueError(f"La distribución '{nombre}' debe sumar 1.")
+        if not math.isclose(
+            sum(valores),
+            1.0,
+            rel_tol=1e-12,
+            abs_tol=1e-12
+        ):
+            raise ValueError(
+                f"La distribución '{nombre}' debe sumar 1."
+            )
 
     validar_distribucion(
         modelo.probabilidades_iniciales,
