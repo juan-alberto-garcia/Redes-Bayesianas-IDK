@@ -1,0 +1,1 @@
+{"raiz_desarrollo": {"nombre": "IDK", "mensaje": "Servidor Funcionando"}, "vite": "HTML 200", "estado": "200", "inferencia": [{"asignacion": {"N1": "Si"}, "probabilidad": 0.3}, {"asignacion": {"N1": "No"}, "probabilidad": 0.7}], "forward": 1.0}

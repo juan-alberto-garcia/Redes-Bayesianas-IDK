@@ -1,0 +1,44 @@
+
+> frontend@0.0.0 test
+> node --experimental-strip-types --test
+
+TAP version 13
+# Subtest: las tarjetas de Evaluación y Decodificación eligen su objetivo automático y viceversa
+ok 1 - las tarjetas de Evaluación y Decodificación eligen su objetivo automático y viceversa
+  ---
+  duration_ms: 2.8405
+  type: 'test'
+  ...
+# Subtest: Backward se muestra en Evaluación y pulsar de nuevo su tarjeta devuelve el objetivo de probabilidad
+ok 2 - Backward se muestra en Evaluación y pulsar de nuevo su tarjeta devuelve el objetivo de probabilidad
+  ---
+  duration_ms: 0.2791
+  type: 'test'
+  ...
+# Subtest: cada modo manual resalta la tarjeta del problema que se resuelve
+ok 3 - cada modo manual resalta la tarjeta del problema que se resuelve
+  ---
+  duration_ms: 0.4274
+  type: 'test'
+  ...
+# Subtest: el cliente rechaza dos columnas de emisión con el mismo símbolo antes de enviar HTTP
+ok 4 - el cliente rechaza dos columnas de emisión con el mismo símbolo antes de enviar HTTP
+  ---
+  duration_ms: 2.0495
+  type: 'test'
+  ...
+# Subtest: dos símbolos distintos conservan ambas probabilidades y el modo manual
+ok 5 - dos símbolos distintos conservan ambas probabilidades y el modo manual
+  ---
+  duration_ms: 38.6646
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 329.3334
