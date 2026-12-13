@@ -2,10 +2,10 @@
 services:
   servidor:
     build:
-      context: ./Backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Backend/Dockerfile
     ports:
-      - "127.0.0.1:8082:8000"
+      - "127.0.0.1:${IDK_PORT:-8082}:8000"
     environment:
       PYTHONUNBUFFERED: "1"
     restart: unless-stopped
