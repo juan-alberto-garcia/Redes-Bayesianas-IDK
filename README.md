@@ -343,7 +343,7 @@ El índice reúne la arquitectura, los dos módulos, las pruebas y los entregabl
 
 **Francisco:** verificador matemático independiente y sus pruebas, limpieza de archivos e integración inicial de múltiples evidencias y JSON en los PR #1 y #3.
 
-**Parte 2:** Juan Alberto integró el selector de tipo de problema (actividad 4) y coordinó las correcciones finales y su verificación con Codex; Francisco desarrolló los algoritmos Forward, Backward y Viterbi y el backend HMM (PR #11); Edson implementó la selección de modos y presentación de resultados (PR #12). Las correcciones finales del backend y frontend están identificadas por commits propios, sin atribuirse la implementación original de otros integrantes. La asignación original de las actividades 5 y 6 a Edson y Obed no sustituye la verificación de contribuciones reales mediante commits.
+**Parte 2:** Juan Alberto integró el selector de tipo de problema (actividad 4) y coordinó las correcciones finales, sus pruebas y el registro de evidencias; Francisco desarrolló los algoritmos Forward, Backward y Viterbi y el backend HMM (PR #11); Edson implementó la selección de modos y presentación de resultados (PR #12). Las correcciones finales del backend y frontend están identificadas por commits propios, sin atribuirse la implementación original de otros integrantes. La asignación original de las actividades 5 y 6 a Edson y Obed no sustituye la verificación de contribuciones reales mediante commits.
 
 La trazabilidad de la Parte 1 registra los commits, el alcance de cada cambio y sus evidencias. [Contribuciones del equipo](documentacion/contribuciones.md)
 
