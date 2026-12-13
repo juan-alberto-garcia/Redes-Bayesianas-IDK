@@ -50,6 +50,27 @@ class PruebasApi(unittest.TestCase):
         }
         respuesta=cliente.post("/api/inferir", json=consulta)
         self.assertEqual(respuesta.status_code, 422)
+        errores = respuesta.json()["detail"]
+        self.assertEqual(len(errores), 1)
+        self.assertEqual(set(errores[0]), {"loc", "msg", "type"})
+        self.assertEqual(errores[0]["loc"], ["body", "variables_consulta"])
+        self.assertEqual(errores[0]["type"], "missing")
+        self.assertTrue(errores[0]["msg"])
+
+    def testFormatoNoFinitoConservaDetalleDeValidacion(self):
+        respuesta = cliente.post(
+            "/api/validar",
+            content='{"nodos": [], "formato": NaN}',
+            headers={"Content-Type": "application/json"}
+        )
+
+        self.assertEqual(respuesta.status_code, 422)
+        errores = respuesta.json()["detail"]
+        self.assertEqual(len(errores), 1)
+        self.assertEqual(set(errores[0]), {"loc", "msg", "type"})
+        self.assertEqual(errores[0]["loc"], ["body", "formato"])
+        self.assertTrue(errores[0]["type"])
+        self.assertTrue(errores[0]["msg"])
 
 if __name__=="__main__":
     unittest.main()

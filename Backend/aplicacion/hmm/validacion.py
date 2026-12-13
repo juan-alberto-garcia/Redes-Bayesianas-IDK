@@ -1,6 +1,8 @@
 
 import math
 
+from .modelos import ModeloHMM
+
 
 def validarModeloHMM(modelo, observaciones):
     """
@@ -68,7 +70,7 @@ def validarModeloHMM(modelo, observaciones):
                 )
 
         if not math.isclose(
-            sum(valores),
+            math.fsum(valores),
             1.0,
             rel_tol=1e-12,
             abs_tol=1e-12
@@ -107,3 +109,31 @@ def validarModeloHMM(modelo, observaciones):
         )
 
     return True
+
+
+def prepararModeloHMM(modelo: ModeloHMM, observaciones: list[str]) -> ModeloHMM:
+    """Valida el modelo y devuelve una copia con distribuciones normalizadas."""
+    validarModeloHMM(modelo, observaciones)
+
+    def normalizar(distribucion: dict[str, float]) -> dict[str, float]:
+        total = math.fsum(distribucion.values())
+        normalizada = {clave: valor / total for clave, valor in distribucion.items()}
+
+        # Absorber el residuo del redondeo en la mayor entrada, sin alterar ceros.
+        mayor = max(normalizada, key=normalizada.__getitem__)
+        normalizada[mayor] = math.fsum(
+            [1.0, *(-valor for clave, valor in normalizada.items() if clave != mayor)]
+        )
+        return normalizada
+
+    return modelo.model_copy(update={
+        "probabilidades_iniciales": normalizar(modelo.probabilidades_iniciales),
+        "probabilidades_transicion": {
+            estado: normalizar(fila)
+            for estado, fila in modelo.probabilidades_transicion.items()
+        },
+        "probabilidades_emision": {
+            estado: normalizar(fila)
+            for estado, fila in modelo.probabilidades_emision.items()
+        }
+    })
