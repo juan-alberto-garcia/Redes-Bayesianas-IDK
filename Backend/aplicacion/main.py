@@ -1,14 +1,40 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
 from .redes_bayesianas.rutas import router as router_redes_bayesianas
 from .hmm.rutas import router as router_hmm
+
 
 aplicacion = FastAPI(
     title="IDK",
     description="Proyecto Modelos probabilistas",
     version="0.1.0"
 )
+
+
+@aplicacion.exception_handler(RequestValidationError)
+async def manejar_error_validacion(
+    request: Request,
+    exc: RequestValidationError
+):
+    if request.url.path in {"/api/validar", "/api/inferir"}:
+        # La entrada y el contexto de Pydantic pueden contener valores no serializables.
+        return JSONResponse(
+            status_code=422,
+            content={"detail": [
+                {"loc": error["loc"], "msg": error["msg"], "type": error["type"]}
+                for error in exc.errors()
+            ]}
+        )
+
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "La solicitud contiene datos inválidos."}
+    )
+
 
 aplicacion.add_middleware(
     CORSMiddleware,
@@ -20,6 +46,7 @@ aplicacion.add_middleware(
     allow_headers=["*"]
 )
 
+
 @aplicacion.get("/")
 def inicio():
     return {
@@ -27,12 +54,14 @@ def inicio():
         "mensaje": "Servidor Funcionando"
     }
 
+
 @aplicacion.get("/estado")
 def verificar_estado():
     return {
         "estado": "correcto",
         "aplicacion": "IDK"
     }
+
 
 aplicacion.include_router(router_redes_bayesianas)
 aplicacion.include_router(router_hmm)

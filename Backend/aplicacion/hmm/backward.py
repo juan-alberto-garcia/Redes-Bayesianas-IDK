@@ -1,4 +1,7 @@
+
 import math
+
+
 def algoritmoBackward(modelo, observaciones):
     """
     Calcula la probabilidad de una secuencia de observaciones
@@ -12,13 +15,26 @@ def algoritmoBackward(modelo, observaciones):
         for estado in estados
     }
 
-    pasos.append({
-        "observacion": observaciones[-1],
-        "probabilidades": {
-            estado: 1.0
-            for estado in estados
+    def crear_paso(observacion, valores_log):
+        return {
+            "observacion": observacion,
+            "probabilidades": {
+                estado: (
+                    0.0 if valores_log[estado] == float("-inf")
+                    else math.exp(valores_log[estado])
+                )
+                for estado in estados
+            },
+            "log_probabilidades": {
+                estado: (
+                    None if valores_log[estado] == float("-inf")
+                    else valores_log[estado]
+                )
+                for estado in estados
+            }
         }
-    })
+
+    pasos.append(crear_paso(observaciones[-1], beta))
 
     for indice in range(len(observaciones) - 2, -1, -1):
         nuevo_beta = {}
@@ -54,17 +70,7 @@ def algoritmoBackward(modelo, observaciones):
                 )
 
         beta = nuevo_beta
-
-        pasos.append({
-            "observacion": observaciones[indice],
-            "probabilidades": {
-                estado: (
-                    0.0 if beta[estado] == float("-inf")
-                    else math.exp(beta[estado])
-                )
-                for estado in estados
-            }
-        })
+        pasos.append(crear_paso(observaciones[indice], beta))
 
     valores_iniciales = []
 
@@ -82,6 +88,7 @@ def algoritmoBackward(modelo, observaciones):
             )
 
     maximo = max(valores_iniciales)
+
     if maximo == float("-inf"):
         log_probabilidad = float("-inf")
         probabilidad = 0.0
