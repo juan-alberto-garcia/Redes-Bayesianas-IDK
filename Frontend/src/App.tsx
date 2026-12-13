@@ -1,7 +1,9 @@
+
 import { useState } from 'react';
 
 import RedesBayesianas from './modulos/redes_bayesianas/RedesBayesianas';
 import ModuloHmm from './modulos/hmm/ModuloHmm';
+import { clienteApi } from './servicios/clienteApi';
 import './App.css';
 
 const modulos = [
@@ -57,6 +59,7 @@ function App() {
                     )}
                 </div>
             </header>
+
             {modulo === null && (
                 <main className="aplicacion inicio-modulos">
                     <header className="portada-inicio">
@@ -74,6 +77,7 @@ function App() {
                             <span className="portada-variable portada-variable-salida">P(O | λ)</span>
                         </div>
                     </header>
+
                     <section className="portada-modulos" aria-labelledby="elegir-modulo">
                         <h2 id="elegir-modulo">Elige un módulo</h2>
                         <div className="selector-tarjetas">
@@ -98,8 +102,18 @@ function App() {
                     </section>
                 </main>
             )}
-            {abiertos.includes('bayes') && <div hidden={modulo !== 'bayes'}><RedesBayesianas /></div>}
-            {abiertos.includes('hmm') && <div hidden={modulo !== 'hmm'}><ModuloHmm /></div>}
+
+            {abiertos.includes('bayes') && (
+                <div hidden={modulo !== 'bayes'}>
+                    <RedesBayesianas />
+                </div>
+            )}
+
+            {abiertos.includes('hmm') && (
+                <div hidden={modulo !== 'hmm'}>
+                    <ModuloHmm resolverHmm={clienteApi.resolverHmm} />
+                </div>
+            )}
         </>
     );
 }
