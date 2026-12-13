@@ -11,7 +11,7 @@ from .modelos import (
     ResultadosEvaluacionHMM
 )
 
-from .validacion import validarModeloHMM
+from .validacion import prepararModeloHMM
 from .forward import algoritmoForward
 from .backward import algoritmoBackward
 from .viterbi import algoritmoViterbi
@@ -64,10 +64,8 @@ def convertir_modelo_api(solicitud):
 
 
 def resolver_api(solicitud):
-    modelo = convertir_modelo_api(solicitud)
     observaciones = solicitud.observaciones
-
-    validarModeloHMM(modelo, observaciones)
+    modelo = prepararModeloHMM(convertir_modelo_api(solicitud), observaciones)
 
     modo = solicitud.modo
     objetivo = solicitud.objetivo
@@ -186,12 +184,11 @@ def resolverHMM(
         if isinstance(solicitud, SolicitudHMMAPI):
             return resolver_api(solicitud)
 
-        modelo = solicitud.modelo
         observaciones = solicitud.observaciones
         algoritmo = solicitud.algoritmo
         objetivo = solicitud.objetivo
 
-        validarModeloHMM(modelo, observaciones)
+        modelo = prepararModeloHMM(solicitud.modelo, observaciones)
 
         if algoritmo == "auto":
             if objetivo == "probabilidad":

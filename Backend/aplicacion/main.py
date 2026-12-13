@@ -20,11 +20,19 @@ async def manejar_error_validacion(
     request: Request,
     exc: RequestValidationError
 ):
+    if request.url.path in {"/api/validar", "/api/inferir"}:
+        # La entrada y el contexto de Pydantic pueden contener valores no serializables.
+        return JSONResponse(
+            status_code=422,
+            content={"detail": [
+                {"loc": error["loc"], "msg": error["msg"], "type": error["type"]}
+                for error in exc.errors()
+            ]}
+        )
+
     return JSONResponse(
         status_code=422,
-        content={
-            "detail": "La solicitud contiene datos inválidos."
-        }
+        content={"detail": "La solicitud contiene datos inválidos."}
     )
 
 

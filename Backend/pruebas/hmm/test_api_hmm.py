@@ -191,6 +191,81 @@ def testApiHMMTablaLogEvitaSubdesbordamiento():
     )
 
 
+def testApiHMMNormalizaTransicionesAntesDeEvaluarSecuenciaLarga():
+    estados = ["S1", "S2"]
+    fila = {"S1": 0.5, "S2": 0.5000000000005}
+    solicitud = {
+        "estados": estados,
+        "pi": {"S1": 0.5, "S2": 0.5},
+        "transicion": {estado: fila for estado in estados},
+        "emision": {estado: {"x": 1.0} for estado in estados},
+        "observaciones": ["x"] * 5000,
+        "modo": "evaluacion",
+    }
+
+    respuesta = cliente.post("/api/hmm/resolver", json=solicitud)
+
+    assert respuesta.status_code == 200, respuesta.text
+    resultados = respuesta.json()["resultados"]
+    for algoritmo in ("forward", "backward"):
+        resultado = resultados[algoritmo]
+        assert resultado["probabilidad"] == 1.0
+        assert resultado["log_probabilidad"] == 0.0
+        assert len(resultado["tabla_log"]) == 5000
+
+    ultima_fila = resultados["forward"]["tabla_log"][-1]
+    marginal = [math.exp(valor) for valor in ultima_fila]
+    total = math.fsum(fila.values())
+    for estado, valor in zip(estados, marginal):
+        assert math.isclose(valor, fila[estado] / total, abs_tol=1e-15)
+    assert math.fsum(marginal) == 1.0
+    assert all(fila == [0.0, 0.0] for fila in resultados["backward"]["tabla_log"])
+
+
+def testApiHMMNormalizaTodosLosParametrosEnAmbosFormatos():
+    casi_uno = 0.9999999999995
+    modelo = {
+        "estados_ocultos": ["A"],
+        "observaciones_posibles": ["x", "y"],
+        "probabilidades_iniciales": {"A": casi_uno},
+        "probabilidades_transicion": {"A": {"A": casi_uno}},
+        "probabilidades_emision": {"A": {"x": casi_uno, "y": 0.0}},
+    }
+    observaciones = ["x", "x", "x"]
+    solicitud_api = {
+        "estados": modelo["estados_ocultos"],
+        "pi": modelo["probabilidades_iniciales"],
+        "transicion": modelo["probabilidades_transicion"],
+        "emision": modelo["probabilidades_emision"],
+        "observaciones": observaciones,
+    }
+    casos = (
+        ({"modelo": modelo, "observaciones": observaciones}, "algoritmo", "forward"),
+        ({**solicitud_api, "modo": "backward"}, "algoritmo_usado", "backward"),
+        ({**solicitud_api, "objetivo": "secuencia_estados"}, "algoritmo_usado", "viterbi"),
+    )
+    for solicitud, campo_algoritmo, algoritmo in casos:
+        respuesta = cliente.post("/api/hmm/resolver", json=solicitud)
+
+        assert respuesta.status_code == 200, respuesta.text
+        datos = respuesta.json()
+        assert datos[campo_algoritmo] == algoritmo
+        assert datos["probabilidad"] == 1.0
+        assert datos["log_probabilidad"] == 0.0
+        if "tabla_log" in datos:
+            assert datos["tabla_log"] == [[0.0], [0.0], [0.0]]
+
+    respuesta = cliente.post("/api/hmm/resolver", json={
+        **solicitud_api, "observaciones": ["y"], "modo": "decodificacion"
+    })
+
+    assert respuesta.status_code == 200, respuesta.text
+    datos = respuesta.json()
+    assert datos["probabilidad"] == 0.0
+    assert datos["log_probabilidad"] is None
+    assert datos["trayectoria"] == []
+
+
 def testApiHMMNaNEnSolicitudInvalidaDevuelve422():
     cuerpo = (
         r'{"estados": ["A"], "pi": {"A": NaN}, '
