@@ -3,6 +3,7 @@ import EditorModeloHmm from './EditorModeloHmm';
 import { editarModelo, leerModelo, type ModeloEditable } from './modeloEditable';
 import { ejemploGuia, modeloInicial } from './ejemplos';
 import ResultadoHmm from './ResultadoHmm';
+import { clienteApi } from '../../servicios/clienteApi';
 
 import type {
     ModoHmm,
@@ -10,7 +11,6 @@ import type {
     ProblemaHmm,
     RespuestaHmm,
     SolicitudHmm,
-    SolicitudResolverHmm,
 } from './tipos';
 
 import './hmm.css';
@@ -67,50 +67,10 @@ function derivarProblemaDesdeModoYObjetivo(
     return problemaBase;
 }
 
-async function resolverHmmApi(solicitud: SolicitudHmm): Promise<RespuestaHmm> {
-    const modeloLeido = leerModelo(
-        solicitud.modelo as unknown as ModeloEditable
-    );
-    const payload: SolicitudResolverHmm = {
-        estados: modeloLeido.estados,
-        pi: modeloLeido.pi,
-        transicion: modeloLeido.a,
-        emision: modeloLeido.b,
-        observaciones: solicitud.observaciones,
-        modo: solicitud.modo ?? 'auto',
-        ...(solicitud.modo === 'auto' && solicitud.objetivo
-            ? { objetivo: solicitud.objetivo }
-            : {}),
-    };
-
-    const response = await fetch('/api/hmm/resolver', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-        let detalle = `Error HTTP ${response.status}`;
-        try {
-            const cuerpo = await response.json();
-            if (cuerpo?.detail || cuerpo?.message) {
-                detalle = String(cuerpo.detail ?? cuerpo.message);
-            }
-        } catch {
-            // Mantiene el mensaje HTTP si el cuerpo no es JSON
-        }
-        throw new Error(detalle);
-    }
-
-    return (await response.json()) as RespuestaHmm;
-}
-
 type Ejecucion = { solicitud: SolicitudHmm; respuesta: RespuestaHmm };
 
 export default function ModuloHmm({
-    resolverHmm = resolverHmmApi,
+    resolverHmm = clienteApi.resolverHmm,
 }: {
     resolverHmm?: (solicitud: SolicitudHmm) => Promise<RespuestaHmm>;
 }) {
@@ -200,6 +160,13 @@ export default function ModuloHmm({
                             onClick={() => {
                                 if (problema !== opcion.id) {
                                     setProblema(opcion.id);
+                                    if (modo === 'auto') {
+                                        setObjetivo(
+                                            opcion.id === 'decodificacion'
+                                                ? 'secuencia_estados'
+                                                : 'probabilidad_secuencia'
+                                        );
+                                    }
                                     limpiarResultado();
                                 }
                             }}
