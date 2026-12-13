@@ -8,6 +8,6 @@
 **/.env.*
 **/*.log
 Backend/pruebas
-Frontend/pruebas
+# Frontend/pruebas se incluye solo en la etapa builder para ejecutar la suite HMM.
 documentacion
 verificador_independiente

@@ -93,8 +93,34 @@
     color: var(--texto-tenue);
 }
 
+.hmm-ejemplo label {
+    color: var(--texto-secundario);
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.hmm-ejemplo select {
+    max-width: min(100%, 330px);
+    min-width: 0;
+    min-height: 40px;
+    padding: 7px 10px;
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
+    background: var(--superficie-control);
+    color: var(--texto);
+    font: inherit;
+    font-size: 0.86rem;
+}
+
 .hmm-ejemplo small {
+    max-width: 42ch;
     font-size: 0.75rem;
+    text-align: right;
+}
+
+.hmm-ejemplo .hmm-aviso-ejemplo {
+    color: var(--texto-secundario);
+    font-weight: 600;
 }
 
 .hmm-ir-observaciones {
@@ -460,6 +486,10 @@
 @media (max-width: 410px) {
     .hmm-ejemplo {
         justify-items: start;
+    }
+
+    .hmm-ejemplo small {
+        text-align: left;
     }
 }
 

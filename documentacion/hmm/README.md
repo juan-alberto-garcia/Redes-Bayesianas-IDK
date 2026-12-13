@@ -77,13 +77,19 @@ Las recurrencias se calculan con logaritmos naturales. Los productos se conviert
 
 Los valores logarítmicos de cada paso se conservan desde el cálculo hasta la respuesta. La conversión final a probabilidad lineal puede producir `0.0` por subdesbordamiento incluso si el logaritmo sigue siendo finito. Un resultado imposible lleva `log_probabilidad: null` y, en las tablas, las celdas imposibles también usan `null`, que la interfaz muestra como `−∞`.
 
+## Ejercicios de las notas del profesor
+
+El selector de ejemplos incluye **Ejercicio 7 (actividad física)**, **Ejercicio 8 (voz, Viterbi)** y **Ejercicio 9 (solo evaluación de sus parámetros iniciales)**, tomados del capítulo 3 de las notas de clase. El botón `Cargar ejercicio` actualiza automáticamente las matrices y observaciones, y selecciona el objetivo de evaluación o decodificación. El ejercicio 9 no ejecuta aprendizaje Baum-Welch.
+
+El catálogo, la enumeración matemática independiente y las limitaciones de los ejercicios 10 a 12 están documentados en [Ejemplos HMM de las notas](ejemplos-notas.md).
+
 ## Integración con IDK
 
 | Componente | Función |
 | --- | --- |
 | [`App.tsx`](../../Frontend/src/App.tsx) | Abre ambos módulos desde la portada y mantiene montado cada módulo después de la primera visita. Alternar de módulo o ir a la portada conserva el estado en memoria. Recargar la página reinicia el formulario HMM. |
 | [`ModuloHmm.tsx`](../../Frontend/src/modulos/hmm/ModuloHmm.tsx) y [`seleccionProblema.ts`](../../Frontend/src/modulos/hmm/seleccionProblema.ts) | Presentan las tarjetas de la actividad 4, los modos y los objetivos. La selección efectiva determina la tarjeta y el tipo de ejecución. |
-| [`EditorModeloHmm.tsx`](../../Frontend/src/modulos/hmm/EditorModeloHmm.tsx) y [`modeloEditable.ts`](../../Frontend/src/modulos/hmm/modeloEditable.ts) | Permiten añadir y editar estados y símbolos, ajustar $\pi$, $A$ y $B$, y cargar el ejemplo de la guía. La secuencia se captura en el formulario, con un símbolo por línea. |
+| [`EditorModeloHmm.tsx`](../../Frontend/src/modulos/hmm/EditorModeloHmm.tsx) y [`modeloEditable.ts`](../../Frontend/src/modulos/hmm/modeloEditable.ts) | Permiten añadir y editar estados y símbolos, ajustar $\pi$, $A$ y $B$, y cargar un ejercicio de las notas por su selector. La secuencia se captura en el formulario, con un símbolo por línea. |
 | [`clienteApi.ts`](../../Frontend/src/servicios/clienteApi.ts) | Cliente compartido por Redes Bayesianas y HMM. Convierte la representación editable en JSON, envía rutas relativas al mismo origen y adapta la respuesta para React. Vite reenvía la API durante el desarrollo. |
 | [`rutas.py`](../../Backend/aplicacion/hmm/rutas.py), [`modelos.py`](../../Backend/aplicacion/hmm/modelos.py) y [`validacion.py`](../../Backend/aplicacion/hmm/validacion.py) | FastAPI valida el contrato HTTP, prepara el modelo y ejecuta los algoritmos. El router HMM comparte la aplicación FastAPI con el [router de Redes Bayesianas](../../Backend/aplicacion/redes_bayesianas/rutas.py). |
 | [`ResultadoHmm.tsx`](../../Frontend/src/modulos/hmm/ResultadoHmm.tsx) | Muestra el algoritmo usado, el motivo de selección, la probabilidad y su logaritmo. En Decodificación muestra la trayectoria. Las tablas plegables de cálculo se paginan de 25 pasos. |
