@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import EditorModeloHmm from './EditorModeloHmm';
 import { editarModelo, leerModelo, type ModeloEditable } from './modeloEditable';
-import { ejemploGuia, modeloInicial } from './ejemplos';
+import { ejemplosNotasHmm, modeloInicial, type IdentificadorEjemploHmm } from './ejemplos';
 import ResultadoHmm from './ResultadoHmm';
 import { objetivoDeTarjeta, resolverSeleccion, type TarjetaHmm } from './seleccionProblema';
 import { clienteApi } from '../../servicios/clienteApi';
@@ -87,9 +87,14 @@ export default function ModuloHmm({
         limpiarResultado();
     }
 
-    function cargarEjemplo() {
-        cambiarModelo(editarModelo(ejemploGuia.modelo));
-        setSecuencia(ejemploGuia.observaciones.join('\n'));
+    function cargarEjemplo(id: IdentificadorEjemploHmm) {
+        const ejemplo = ejemplosNotasHmm.find(opcion => opcion.id === id);
+        if (!ejemplo) return;
+        cambiarModelo(editarModelo(ejemplo.modelo));
+        setSecuencia(ejemplo.observaciones.join('\n'));
+        setModo('auto');
+        setObjetivo(ejemplo.objetivo);
+        limpiarResultado();
     }
 
     async function resolver(evento: FormEvent<HTMLFormElement>) {
