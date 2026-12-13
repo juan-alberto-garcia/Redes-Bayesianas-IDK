@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { ejemplosNotasHmm, type IdentificadorEjemploHmm } from './ejemplos';
 import type { ModeloEditable } from './modeloEditable';
 
 type Grupo = 'estados' | 'simbolos';
@@ -114,24 +115,39 @@ export default function EditorModeloHmm({
 }: {
     modelo: ModeloEditable;
     onChange: (modelo: ModeloEditable) => void;
-    onCargarEjemplo: () => void;
+    onCargarEjemplo: (id: IdentificadorEjemploHmm) => void;
 }) {
     const tablas = tablasProbabilidad(modelo);
+    const [ejemploSeleccionado, setEjemploSeleccionado] = useState<IdentificadorEjemploHmm>('ejercicio-7');
+    const ejemploActual = ejemplosNotasHmm.find(ejemplo => ejemplo.id === ejemploSeleccionado);
 
     return (
         <section className="panel hmm-panel hmm-modelo" aria-labelledby="hmm-modelo">
             <div className="hmm-panel-encabezado">
                 <h2 id="hmm-modelo">Modelo HMM</h2>
                 <div className="hmm-ejemplo">
+                    <label htmlFor="hmm-ejemplo-notas">Ejercicios de las notas</label>
+                    <select
+                        id="hmm-ejemplo-notas"
+                        value={ejemploSeleccionado}
+                        onChange={evento => setEjemploSeleccionado(evento.target.value as IdentificadorEjemploHmm)}
+                    >
+                        {ejemplosNotasHmm.map(ejemplo => (
+                            <option key={ejemplo.id} value={ejemplo.id}>{ejemplo.nombre}</option>
+                        ))}
+                    </select>
                     <button
                         type="button"
                         className="botonSecundario"
                         aria-describedby="hmm-ejemplo-guia"
-                        onClick={onCargarEjemplo}
+                        onClick={() => onCargarEjemplo(ejemploSeleccionado)}
                     >
-                        Cargar ejemplo
+                        Cargar ejercicio
                     </button>
-                    <small id="hmm-ejemplo-guia">Ejercicio 7 de la guía académica</small>
+                    <small id="hmm-ejemplo-guia">{ejemploActual?.descripcion}</small>
+                    {ejemploActual?.advertencia && (
+                        <small className="hmm-aviso-ejemplo" role="note">{ejemploActual.advertencia}</small>
+                    )}
                     <a className="hmm-ir-observaciones" href="#hmm-observaciones">Ir a observaciones</a>
                 </div>
             </div>
