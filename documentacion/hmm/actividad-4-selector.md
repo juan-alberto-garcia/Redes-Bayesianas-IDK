@@ -2,6 +2,8 @@
 
 **Responsable** · Juan Alberto Garcia Chavez
 
+Esta ficha conserva el alcance y los resultados del selector en el PR #8. Para el funcionamiento incorporado con los PR #11 y #12, consulta la [documentación del módulo HMM integrado](README.md).
+
 Juan Alberto adaptó el selector visual de **Evaluación** y **Decodificación** e integró su acceso en la navegación principal de Redes Bayesianas IDK. El cambio se implementó en `af64716` y entró en `main` con la integración del PR #8 en `55bf542`. La revisión documental toma como base `84fbb21`, que incorpora el PR #9. [Implementación](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/af64716) · [PR #8](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/8) · [Integración](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/commit/55bf542) · [PR #9](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/9)
 
 ## Objetivo y justificación
@@ -35,11 +37,11 @@ Al cambiar de opción, el módulo limpia el aviso y cualquier resultado previo y
 4. Si quieres plantear la otra pregunta con los mismos datos, selecciona la otra tarjeta. El formulario conserva sus valores.
 5. Al pulsar **Resolver problema**, IDK muestra el aviso de integración pendiente de la API.
 
-## Relación con la actividad 5 y estado actual
+## Relación con la actividad 5 en la revisión del PR #8
 
 La actividad 4 recoge la elección del usuario y la expresa en el estado de la interfaz. Según la distribución de responsabilidades del equipo, la selección automática y la ejecución de los algoritmos corresponden a la **actividad 5**, asignada a **Edson Alejandro Sáyago Morales** y **Obed Alberto González Robledo**. La aportación de Juan Alberto se centra en el selector visual y su integración en la navegación de IDK.
 
-El enlace de `ModuloHmm` con un servicio de resolución sigue pendiente. En el flujo integrado, **Resolver problema** muestra el aviso antes de construir una solicitud. La ejecución de Forward, Backward y Viterbi queda pendiente de integrar el backend HMM. La propuesta de algoritmos, modelos y pruebas de Francisco Rafael Hurtado Guzmán sigue en revisión. [PR #7](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/7)
+En la revisión del PR #8, el enlace de `ModuloHmm` con un servicio de resolución estaba pendiente y **Resolver problema** mostraba un aviso. La primera propuesta de algoritmos, modelos y pruebas de Francisco Rafael Hurtado Guzmán quedó registrada en el PR #7. La integración posterior de los algoritmos y los modos se realizó en los PR #11 y #12. [PR #7](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/7) · [PR #11](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/11) · [PR #12](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/12)
 
 ## Evidencia de la interfaz
 
@@ -67,4 +69,4 @@ El recorrido se comprobó en Microsoft Edge con Vite local, en tamaños de escri
 | Solicitud de resolución | Ambos modos mostraron el aviso de integración pendiente. Se registraron cero solicitudes HMM y cero errores de JavaScript de página en el recorrido de escritorio. |
 | Selección en móvil | El formulario se mostró tras tocar una tarjeta. Se comprobó la selección de ambas opciones y el aviso al solicitar la resolución. |
 
-Estas comprobaciones documentan el selector y su navegación. La selección automática y la ejecución de algoritmos quedan pendientes de la integración de la actividad 5.
+Estas comprobaciones corresponden al selector y su navegación en `84fbb21`. La selección automática y la ejecución de algoritmos se documentan con las verificaciones de la aplicación integrada.
