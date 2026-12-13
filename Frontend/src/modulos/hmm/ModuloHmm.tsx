@@ -3,10 +3,19 @@ import EditorModeloHmm from './EditorModeloHmm';
 import { editarModelo, leerModelo, type ModeloEditable } from './modeloEditable';
 import { ejemploGuia, modeloInicial } from './ejemplos';
 import ResultadoHmm from './ResultadoHmm';
-import type { ProblemaHmm, RespuestaHmm, SolicitudHmm } from './tipos';
+import { objetivoDeTarjeta, resolverSeleccion, type TarjetaHmm } from './seleccionProblema';
+import { clienteApi } from '../../servicios/clienteApi';
+
+import type {
+    ModoHmm,
+    ObjetivoHmm,
+    RespuestaHmm,
+    SolicitudHmm,
+} from './tipos';
+
 import './hmm.css';
 
-const problemas: { id: ProblemaHmm; nombre: string; descripcion: string }[] = [
+const problemas: { id: TarjetaHmm; nombre: string; descripcion: string }[] = [
     {
         id: 'evaluacion',
         nombre: 'Evaluación',
@@ -19,21 +28,58 @@ const problemas: { id: ProblemaHmm; nombre: string; descripcion: string }[] = [
     },
 ];
 
+const modos: { id: ModoHmm; etiqueta: string }[] = [
+    { id: 'auto', etiqueta: 'Automático (según objetivo)' },
+    { id: 'evaluacion', etiqueta: 'Manual: Evaluación (Forward)' },
+    { id: 'decodificacion', etiqueta: 'Manual: Decodificación (Viterbi)' },
+    { id: 'backward', etiqueta: 'Manual: Backward' },
+];
+
+const objetivos: { id: ObjetivoHmm; etiqueta: string }[] = [
+    { id: 'probabilidad_secuencia', etiqueta: 'Probabilidad de la secuencia (Forward)' },
+    { id: 'secuencia_estados', etiqueta: 'Secuencia oculta más probable (Viterbi)' },
+    { id: 'backward', etiqueta: 'Cálculo inverso (Backward)' },
+];
+
 type Ejecucion = { solicitud: SolicitudHmm; respuesta: RespuestaHmm };
 
-export default function ModuloHmm({ resolverHmm }: {
+export default function ModuloHmm({
+    resolverHmm = clienteApi.resolverHmm,
+}: {
     resolverHmm?: (solicitud: SolicitudHmm) => Promise<RespuestaHmm>;
 }) {
-    const [problema, setProblema] = useState<ProblemaHmm | null>(null);
     const [modelo, setModelo] = useState(() => editarModelo(modeloInicial));
     const [secuencia, setSecuencia] = useState('');
+    const [modo, setModo] = useState<ModoHmm>('auto');
+    const [objetivo, setObjetivo] = useState<ObjetivoHmm | null>(null);
     const [ejecucion, setEjecucion] = useState<Ejecucion | null>(null);
     const [error, setError] = useState('');
     const [cargando, setCargando] = useState(false);
+    const seleccion = objetivo === null ? null : resolverSeleccion(modo, objetivo);
 
     function limpiarResultado() {
         setEjecucion(null);
         setError('');
+    }
+
+    function cambiarObjetivo(siguiente: ObjetivoHmm) {
+        if (objetivo !== siguiente) {
+            setObjetivo(siguiente);
+            limpiarResultado();
+        }
+    }
+
+    function cambiarModo(siguiente: ModoHmm) {
+        setModo(siguiente);
+        limpiarResultado();
+    }
+
+    function elegirTarjeta(tarjeta: TarjetaHmm) {
+        if (modo === 'auto') {
+            cambiarObjetivo(objetivoDeTarjeta[tarjeta]);
+        } else if (seleccion?.tarjeta !== tarjeta) {
+            cambiarModo(tarjeta);
+        }
     }
 
     function cambiarModelo(siguiente: ModeloEditable) {
@@ -48,7 +94,7 @@ export default function ModuloHmm({ resolverHmm }: {
 
     async function resolver(evento: FormEvent<HTMLFormElement>) {
         evento.preventDefault();
-        if (problema === null || cargando) {
+        if (objetivo === null || seleccion === null || cargando) {
             return;
         }
 
@@ -59,18 +105,28 @@ export default function ModuloHmm({ resolverHmm }: {
         }
 
         try {
-            const observaciones = secuencia.split(/\r?\n/).map(simbolo => simbolo.trim()).filter(Boolean);
+            const observaciones = secuencia
+                .split(/\r?\n/)
+                .map(simbolo => simbolo.trim())
+                .filter(Boolean);
+
             if (observaciones.length === 0) {
                 throw new Error('Introduce al menos una observación.');
             }
 
-            const solicitud: SolicitudHmm = { problema, modelo: leerModelo(modelo), observaciones };
+            const solicitud: SolicitudHmm = {
+                problema: seleccion.problema,
+                modelo: leerModelo(modelo),
+                observaciones,
+                modo,
+                ...(modo === 'auto' ? { objetivo } : {}),
+            };
 
             setCargando(true);
             const respuesta = await resolverHmm(solicitud);
             setEjecucion({ solicitud, respuesta });
-        } catch (problema) {
-            setError(problema instanceof Error ? problema.message : 'No se pudo resolver el problema.');
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'No se pudo resolver el problema.');
         } finally {
             setCargando(false);
         }
@@ -90,16 +146,11 @@ export default function ModuloHmm({ resolverHmm }: {
                             key={opcion.id}
                             type="button"
                             className="selector-tarjeta"
-                            aria-pressed={problema === opcion.id}
+                            aria-pressed={seleccion?.tarjeta === opcion.id}
                             aria-label={opcion.nombre}
                             aria-describedby={'hmm-descripcion-' + opcion.id}
                             disabled={cargando}
-                            onClick={() => {
-                                if (problema !== opcion.id) {
-                                    setProblema(opcion.id);
-                                    limpiarResultado();
-                                }
-                            }}
+                            onClick={() => elegirTarjeta(opcion.id)}
                         >
                             <strong>{opcion.nombre}</strong>
                             <span id={'hmm-descripcion-' + opcion.id}>{opcion.descripcion}</span>
@@ -108,15 +159,50 @@ export default function ModuloHmm({ resolverHmm }: {
                 </div>
             </section>
 
-            {problema !== null && (
+            {objetivo !== null && (
                 <form className="hmm-formulario" onSubmit={resolver} noValidate>
                     <fieldset className="hmm-campos" disabled={cargando}>
                         <legend className="hmm-solo-lector">Datos del problema seleccionado</legend>
                         <div className="hmm-espacio">
-                            <EditorModeloHmm modelo={modelo} onChange={cambiarModelo} onCargarEjemplo={cargarEjemplo} />
+                            <EditorModeloHmm
+                                modelo={modelo}
+                                onChange={cambiarModelo}
+                                onCargarEjemplo={cargarEjemplo}
+                            />
                             <div className="hmm-lateral">
                                 <section className="panel hmm-panel hmm-entrada" aria-labelledby="hmm-datos">
                                     <h2 id="hmm-datos">Datos de entrada</h2>
+
+                                    <label htmlFor="hmm-modo">Modo de resolución</label>
+                                    <select
+                                        id="hmm-modo"
+                                        value={modo}
+                                        onChange={evento => cambiarModo(evento.target.value as ModoHmm)}
+                                    >
+                                        {modos.map(opcion => (
+                                            <option key={opcion.id} value={opcion.id}>
+                                                {opcion.etiqueta}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    {modo === 'auto' && (
+                                        <>
+                                            <label htmlFor="hmm-objetivo">Objetivo</label>
+                                            <select
+                                                id="hmm-objetivo"
+                                                value={objetivo}
+                                                onChange={evento => cambiarObjetivo(evento.target.value as ObjetivoHmm)}
+                                            >
+                                                {objetivos.map(opcion => (
+                                                    <option key={opcion.id} value={opcion.id}>
+                                                        {opcion.etiqueta}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </>
+                                    )}
+
                                     <label htmlFor="hmm-observaciones">Secuencia de observaciones</label>
                                     <p id="hmm-observaciones-ayuda" className="hmm-ayuda">
                                         Escribe un símbolo del modelo por línea.
@@ -142,10 +228,11 @@ export default function ModuloHmm({ resolverHmm }: {
                                         </span>
                                     </div>
                                 </section>
+
                                 {ejecucion && (
                                     <ResultadoHmm
                                         respuesta={ejecucion.respuesta}
-                                        estados={ejecucion.solicitud.modelo.estados}
+                                        estados={ejecucion.solicitud.modelo?.estados ?? leerModelo(modelo).estados}
                                         observaciones={ejecucion.solicitud.observaciones}
                                     />
                                 )}

@@ -5,7 +5,8 @@ import type {
 
 import type {
   SolicitudHmm,
-  RespuestaHmm
+  RespuestaHmm,
+  ResultadosEvaluacionHmm
 } from '../modulos/hmm/tipos';
 
 const baseApi = '';
@@ -44,108 +45,211 @@ async function solicitar<T>(
 }
 
 type RespuestaHmmAPI = {
-  algoritmo_usado: string;
-  seleccion_automatica: boolean;
-  motivo_seleccion: string;
-  probabilidad: number | null;
-  log_probabilidad: number | null;
-  trayectoria: string[] | null;
-  resultados: {
-    forward: {
-      probabilidad: number;
-      log_probabilidad: number | null;
-      tabla_log: (number | null)[][];
-    };
-    backward: {
-      probabilidad: number;
-      log_probabilidad: number | null;
-      tabla_log: (number | null)[][];
-    };
+  algoritmo_usado?: string;
+  seleccion_automatica?: boolean;
+  motivo_seleccion?: string;
+  probabilidad?: number | null;
+  log_probabilidad?: number | null;
+  trayectoria?: string[] | null;
+  secuencia_estados?: string[] | null;
+  resultados?: {
+    forward?: {
+      probabilidad?: number | null;
+      log_probabilidad?: number | null;
+      tabla_log?: (number | null)[][] | null;
+    } | null;
+    backward?: {
+      probabilidad?: number | null;
+      log_probabilidad?: number | null;
+      tabla_log?: (number | null)[][] | null;
+    } | null;
   } | null;
-  tabla_log: (number | null)[][] | null;
+  tabla_log?: (number | null)[][] | null;
 };
+
+function normalizarResultadosEvaluacion(
+  resultados: RespuestaHmmAPI['resultados']
+): ResultadosEvaluacionHmm | null {
+  if (!resultados) {
+    return null;
+  }
+
+  return {
+    forward: resultados.forward
+      ? {
+          probabilidad: resultados.forward.probabilidad ?? null,
+          log_probabilidad: resultados.forward.log_probabilidad ?? null,
+          tabla_log: resultados.forward.tabla_log ?? null
+        }
+      : resultados.forward ?? null,
+    backward: resultados.backward
+      ? {
+          probabilidad: resultados.backward.probabilidad ?? null,
+          log_probabilidad: resultados.backward.log_probabilidad ?? null,
+          tabla_log: resultados.backward.tabla_log ?? null
+        }
+      : resultados.backward ?? null
+  };
+}
 
 async function resolverHmm(
   solicitud: SolicitudHmm
 ): Promise<RespuestaHmm> {
-  const { estados, simbolos, pi, a, b } = solicitud.modelo;
+  const modelo = solicitud.modelo;
 
-  const distribucionInicial = Object.fromEntries(
-    estados.map((estado, i) => [estado, pi[i]])
+  const estados = modelo?.estados ?? solicitud.estados;
+  const simbolos = modelo?.simbolos.map(simbolo => simbolo.trim());
+  const pi = modelo?.pi ?? solicitud.pi;
+  const a = modelo?.a ?? solicitud.transicion;
+  const b = modelo?.b ?? solicitud.emision;
+
+  if (!estados || !pi || !a || !b) {
+    throw new Error(
+      'Faltan parámetros del modelo HMM (estados, pi, transición o emisión).'
+    );
+  }
+
+  const simbolosVistos = new Set<string>();
+  for (const simbolo of simbolos ?? []) {
+    if (simbolosVistos.has(simbolo)) {
+      throw new Error(`El símbolo de observación «${simbolo}» está repetido. Usa un nombre distinto para cada símbolo.`);
+    }
+    simbolosVistos.add(simbolo);
+  }
+
+  const distribucionInicial: Record<string, number> = Object.fromEntries(
+    estados.map((estado: string, i: number) => [estado, pi[i]])
   );
 
-  const transicion = Object.fromEntries(
-    estados.map((estado, i) => [
+  const transicion: Record<string, Record<string, number>> = Object.fromEntries(
+    estados.map((estado: string, i: number) => [
       estado,
       Object.fromEntries(
-        estados.map((destino, j) => [destino, a[i][j]])
+        estados.map((destino: string, j: number) => [destino, a[i][j]])
       )
     ])
   );
 
-  const emision = Object.fromEntries(
-    estados.map((estado, i) => [
-      estado,
-      Object.fromEntries(
-        simbolos.map((simbolo, j) => [simbolo, b[i][j]])
+  const emision: Record<string, Record<string, number>> | undefined = simbolos
+    ? Object.fromEntries(
+        estados.map((estado: string, i: number) => [
+          estado,
+          Object.fromEntries(
+            simbolos.map((simbolo: string, j: number) => [simbolo, b[i][j]])
+          )
+        ])
       )
-    ])
-  );
+    : undefined;
 
-  const datos = await solicitar<RespuestaHmmAPI>(
-    '/api/hmm/resolver',
-    {
-      method: 'POST',
-      body: JSON.stringify({
-        estados,
-        pi: distribucionInicial,
-        transicion,
-        emision,
-        observaciones: solicitud.observaciones,
-        modo: solicitud.problema === 'evaluacion'
+  const modoRespetado =
+    solicitud.modo ??
+    (solicitud.problema === 'backward'
+      ? 'backward'
+      : solicitud.problema === 'decodificacion'
+        ? 'decodificacion'
+        : solicitud.problema === 'evaluacion'
           ? 'evaluacion'
-          : 'decodificacion'
-      })
-    }
+          : 'auto');
+
+  const datos = await solicitar<RespuestaHmmAPI>('/api/hmm/resolver', {
+    method: 'POST',
+    body: JSON.stringify({
+      estados,
+      pi: distribucionInicial,
+      transicion,
+      emision,
+      observaciones: solicitud.observaciones,
+      modo: modoRespetado,
+      ...(modoRespetado === 'auto' && solicitud.objetivo
+        ? { objetivo: solicitud.objetivo }
+        : {})
+    })
+  });
+
+  const metadatos = {
+    algoritmo_usado: datos.algoritmo_usado,
+    seleccion_automatica: datos.seleccion_automatica,
+    motivo_seleccion: datos.motivo_seleccion
+  };
+
+  const resultadosNormalizados = normalizarResultadosEvaluacion(
+    datos.resultados
   );
 
-  if (solicitud.problema === 'evaluacion') {
-    if (!datos.resultados) {
-      throw new Error('El servidor no devolvió los resultados de evaluación.');
-    }
+  const problemaEfectivo =
+    solicitud.problema ??
+    (modoRespetado === 'backward'
+      ? 'backward'
+      : modoRespetado === 'decodificacion'
+        ? 'decodificacion'
+        : 'evaluacion');
 
-    const forward = datos.resultados.forward;
-    const backward = datos.resultados.backward;
+  if (problemaEfectivo === 'backward') {
+    const backwardData = datos.resultados?.backward;
+    const probabilidad =
+      backwardData?.probabilidad ?? datos.probabilidad ?? null;
+    const logProb =
+      backwardData?.log_probabilidad ?? datos.log_probabilidad ?? null;
+    const tablaLog =
+      backwardData?.tabla_log ?? datos.tabla_log ?? null;
 
     return {
-      problema: 'evaluacion',
-      posible:
-        forward.probabilidad > 0 ||
-        forward.log_probabilidad !== null,
-      forward: {
-        probabilidad: forward.probabilidad,
-        log_probabilidad: forward.log_probabilidad,
-        tabla_log: forward.tabla_log
-      },
-      backward: {
-        probabilidad: backward.probabilidad,
-        log_probabilidad: backward.log_probabilidad,
-        tabla_log: backward.tabla_log
-      }
+      ...metadatos,
+      problema: 'backward',
+      posible: (probabilidad ?? 0) > 0 || logProb !== null,
+      probabilidad,
+      log_probabilidad: logProb,
+      tabla_log: tablaLog,
+      resultados: resultadosNormalizados
     };
   }
 
-  const probabilidad = datos.probabilidad ?? 0;
+  if (problemaEfectivo === 'decodificacion') {
+    const probabilidad = datos.probabilidad ?? 0;
+    const trayectoria = datos.trayectoria ?? datos.secuencia_estados ?? [];
+
+    return {
+      ...metadatos,
+      problema: 'decodificacion',
+      posible: probabilidad > 0 || (datos.log_probabilidad ?? null) !== null,
+      probabilidad,
+      log_probabilidad: datos.log_probabilidad ?? null,
+      trayectoria,
+      tabla_log: datos.tabla_log ?? null,
+      resultados: resultadosNormalizados
+    };
+  }
+
+  const forward = datos.resultados?.forward;
+  const backward = datos.resultados?.backward;
+
+  if (!forward || !backward) {
+    throw new Error(
+      'El servidor no devolvió los resultados de evaluación.'
+    );
+  }
+
+  const forwardProb = forward.probabilidad ?? 0;
+  const backwardProb = backward.probabilidad ?? 0;
 
   return {
-    problema: 'decodificacion',
+    ...metadatos,
+    problema: 'evaluacion',
     posible:
-      probabilidad > 0 ||
-      datos.log_probabilidad !== null,
-    probabilidad,
-    log_probabilidad: datos.log_probabilidad,
-    trayectoria: datos.trayectoria ?? [],
-    tabla_log: datos.tabla_log ?? []
+      forwardProb > 0 ||
+      backwardProb > 0 ||
+      (forward.log_probabilidad ?? null) !== null,
+    forward: {
+      probabilidad: forwardProb,
+      log_probabilidad: forward.log_probabilidad ?? null,
+      tabla_log: forward.tabla_log ?? null
+    },
+    backward: {
+      probabilidad: backwardProb,
+      log_probabilidad: backward.log_probabilidad ?? null,
+      tabla_log: backward.tabla_log ?? null
+    },
+    resultados: resultadosNormalizados
   };
 }
 
