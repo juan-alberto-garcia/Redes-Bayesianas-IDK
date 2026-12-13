@@ -2,9 +2,9 @@
 
 **Verificación** · 12 de diciembre de 2026, Ciudad de México
 
-**Rama local** · `codex/correcciones-entrega-idk`
+**Referencia de auditoría** · integración provisional `5c27fb9`
 
-La verificación partió de la integración provisional `5c27fb90854c03e42b7477bc4f122a21d0f05867`, recuperada de la copia local de la segunda auditoría. Su backend coincide con `aa4f132` del PR #11 de Francisco y su frontend con `111ef86` del PR #12 de Edson. La rama conserva la historia auditada, incluida la autoría de los commits de Edson y sus referencias a `4acc802` y `111ef86`. Las correcciones de código se registraron en `510312b` y `df95a1d`. [PR #11](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/11) · [PR #12](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/12)
+La verificación partió de la integración provisional `5c27fb90854c03e42b7477bc4f122a21d0f05867`, recuperada de la copia local de la segunda auditoría. Su backend coincide con `aa4f132` del PR #11 de Francisco y su frontend con `111ef86` del PR #12 de Edson. El historial de Git conserva la trazabilidad auditada, incluida la autoría de los commits de Edson y sus referencias a `4acc802` y `111ef86`. Las correcciones de código se registraron en `510312b` y `df95a1d`. [PR #11](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/11) · [PR #12](https://github.com/juan-alberto-garcia/Redes-Bayesianas-IDK/pull/12)
 
 ## Correcciones
 

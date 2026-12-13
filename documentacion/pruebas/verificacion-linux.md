@@ -6,7 +6,7 @@
 
 ## 1. Objetivo
 
-Comprobar que la versión oficial de IDK inicia en GNU/Linux con Docker Compose, sirve la interfaz y la API desde el mismo origen, resuelve los casos de referencia de Redes Bayesianas y HMM y rechaza entradas inválidas. El informe distingue las comprobaciones de Codex, las confirmaciones del usuario y las actividades pendientes.
+Comprobar que la versión oficial de IDK inicia en GNU/Linux con Docker Compose, sirve la interfaz y la API desde el mismo origen, resuelve los casos de referencia de Redes Bayesianas y HMM y rechaza entradas inválidas. El informe distingue las comprobaciones registradas en el entorno de verificación, el arranque efectuado en la terminal local y las actividades pendientes.
 
 ## 2. Entorno e inspección del repositorio
 
@@ -25,30 +25,30 @@ Comprobar que la versión oficial de IDK inicia en GNU/Linux con Docker Compose,
 
 - **Aplicación integrada.** Docker Engine y Docker Compose con acceso al daemon. El puerto 8082 debe estar disponible en el equipo. El contenedor ejecuta Uvicorn en el puerto 8000 y Compose lo publica en `127.0.0.1:8082`.
 - **Construcción en Docker.** `Backend/Dockerfile` declara `node:22-bookworm-slim` para `npm ci` y el build de TypeScript/Vite según `Frontend/package-lock.json`. La imagen de ejecución usa `python:3.12-slim` y las dependencias de `Backend/requirements-runtime.txt`, FastAPI y Uvicorn. Las etiquetas de las imágenes base describen el Dockerfile. Las versiones exactas de npm y de las bibliotecas dentro de la imagen no se midieron.
-- **Pruebas fuera del contenedor.** Codex creó un entorno temporal con `uv` e instaló `Backend/requirements.txt`. Las versiones resueltas para la prueba local fueron FastAPI 0.168.0, Uvicorn 0.56.0, Pydantic 2.14.4, HTTPX 0.29.0 y pytest 9.2.0. Para la suite de frontend se usó directamente el runner de Node.js del host.
+- **Pruebas fuera del contenedor.** Se preparó un entorno temporal con `uv` e instaló `Backend/requirements.txt`. Las versiones resueltas para la prueba local fueron FastAPI 0.168.0, Uvicorn 0.56.0, Pydantic 2.14.4, HTTPX 0.29.0 y pytest 9.2.0. Para la suite de frontend se usó directamente el runner de Node.js del host.
 
 ## 4. Procedimiento de ejecución utilizado
 
-El usuario ejecutó los siguientes comandos desde la raíz del proyecto, en Konsole. Codex comprobó el servicio publicado por ese contenedor desde el navegador y por HTTP.
+Los siguientes comandos se ejecutaron desde la raíz del proyecto en Konsole. El servicio publicado por el contenedor se comprobó mediante solicitudes HTTP y pruebas desde el navegador.
 
 ```bash
 sudo docker compose up --build -d
 sudo docker compose ps
 ```
 
-La salida compartida mostró `redes-bayesianas-idk-servidor-1` en estado `Up` y el mapeo `127.0.0.1:8082->8000/tcp`. El registro del daemon corroboró el inicio de Docker, la actividad de construcción y la incorporación del contenedor a la red de Compose. La [portada](http://127.0.0.1:8082/), el [estado](http://127.0.0.1:8082/estado) y la [documentación interactiva](http://127.0.0.1:8082/docs) se publicaron en el mismo origen.
+La salida de Docker Compose mostró `redes-bayesianas-idk-servidor-1` en estado `Up` y el mapeo `127.0.0.1:8082->8000/tcp`. El registro del daemon corroboró el inicio de Docker, la actividad de construcción y la incorporación del contenedor a la red de Compose. La [portada](http://127.0.0.1:8082/), el [estado](http://127.0.0.1:8082/estado) y la [documentación interactiva](http://127.0.0.1:8082/docs) se publicaron en el mismo origen.
 
 ## 5. Pruebas realizadas y comandos empleados
 
-| Responsable | Comprobación | Comando o procedimiento utilizado |
+| Entorno de verificación | Comprobación | Comando o procedimiento utilizado |
 |---|---|---|
-| Usuario | Instalación y arranque | `sudo docker run --rm hello-world`, seguido del arranque de IDK con `sudo docker compose up --build -d` y la revisión con `sudo docker compose ps`. |
-| Codex | Configuración y servicio | `docker compose config --quiet`, `journalctl -b -u docker.service` y `curl --fail http://127.0.0.1:8082/estado`. |
-| Codex | Suite de backend | Desde `Backend`, `python -B -m pytest -q -p no:cacheprovider` con el intérprete del entorno temporal preparado desde `requirements.txt`. |
-| Codex | Suite HMM del frontend | Desde `Frontend`, `node --experimental-strip-types --test --test-isolation=none pruebas/hmm.test.mjs`. |
-| Codex | Enumeración bayesiana independiente | Desde la raíz, `python3 -B -m verificador_independiente.pruebas_motor`. |
-| Codex | HTTP desde el host | Se ejecutó con `python -B` el procedimiento del [registro de los cinco ejercicios](../pruebas.md#201-comparación-de-los-cinco-ejercicios-obligatorios) y se reutilizaron casos de [integración bayesiana](../../Backend/pruebas/integracion/test_api.py) y [API HMM](../../Backend/pruebas/hmm/test_api_hmm.py). Para dirigirlos al contenedor se usó `httpx.Client(base_url="http://127.0.0.1:8082", trust_env=False)` en lugar de `TestClient`. |
-| Codex | Navegador | Apertura de la portada, consulta de Ciberseguridad, selección y carga de los ejercicios HMM 7, 8 y 9, ejecución de sus modos y uso de Swagger para repetir los casos HTTP de secuencia válida, observación desconocida y secuencia vacía. |
+| Terminal local (Konsole) | Instalación y arranque | `sudo docker run --rm hello-world`, seguido del arranque de IDK con `sudo docker compose up --build -d` y la revisión con `sudo docker compose ps`. |
+| Consola de verificación | Configuración y servicio | `docker compose config --quiet`, `journalctl -b -u docker.service` y `curl --fail http://127.0.0.1:8082/estado`. |
+| Consola de verificación | Suite de backend | Desde `Backend`, `python -B -m pytest -q -p no:cacheprovider` con el intérprete del entorno temporal preparado desde `requirements.txt`. |
+| Consola de verificación | Suite HMM del frontend | Desde `Frontend`, `node --experimental-strip-types --test --test-isolation=none pruebas/hmm.test.mjs`. |
+| Consola de verificación | Enumeración bayesiana independiente | Desde la raíz, `python3 -B -m verificador_independiente.pruebas_motor`. |
+| Entorno de verificación | HTTP desde el host | Se ejecutó con `python -B` el procedimiento del [registro de los cinco ejercicios](../pruebas.md#201-comparación-de-los-cinco-ejercicios-obligatorios) y se reutilizaron casos de [integración bayesiana](../../Backend/pruebas/integracion/test_api.py) y [API HMM](../../Backend/pruebas/hmm/test_api_hmm.py). Para dirigirlos al contenedor se usó `httpx.Client(base_url="http://127.0.0.1:8082", trust_env=False)` en lugar de `TestClient`. |
+| Navegador de verificación | Pruebas de interfaz | Apertura de la portada, consulta de Ciberseguridad, selección y carga de los ejercicios HMM 7, 8 y 9, ejecución de sus modos y uso de Swagger para repetir los casos HTTP de secuencia válida, observación desconocida y secuencia vacía. |
 
 ## 6. Resultados obtenidos
 
@@ -70,7 +70,7 @@ La suite de backend aprobó **63 pruebas**, con una advertencia de deprecación 
 
 ### Modelos Ocultos de Markov
 
-Codex seleccionó los tres modelos en **Ejercicios de las notas** y pulsó **Cargar ejercicio**. En cada caso ejecutó la evaluación. En el 7 también ejecutó Backward manual por separado. En el 7 y el 8 ejecutó Decodificación. Los resultados visibles fueron los siguientes. [Parámetros y referencias por enumeración](../hmm/ejemplos-notas.md)
+Se seleccionaron los tres modelos en **Ejercicios de las notas** y se pulsó **Cargar ejercicio**. En cada caso ejecutó la evaluación. En el 7 también ejecutó Backward manual por separado. En el 7 y el 8 ejecutó Decodificación. Los resultados visibles fueron los siguientes. [Parámetros y referencias por enumeración](../hmm/ejemplos-notas.md)
 
 | Ejercicio | Forward y Backward | Viterbi |
 |---|---:|---|
@@ -88,9 +88,9 @@ La interfaz HMM mostró `La observación 'SIMBOLO_NO_DECLARADO' no pertenece al 
 
 | Origen | Evidencia conservada |
 |---|---|
-| Codex, consola | [Extracto de la ejecución](evidencias/verificacion-linux-2026-12-13/resultados.txt) con versiones, salidas de pytest y Node, enumeración y códigos HTTP del contenedor. Se abreviaron las rutas temporales en la advertencia de pytest. |
-| Codex, navegador | Se transcribieron las probabilidades, trayectorias, alerta de entrada y respuestas de Swagger observadas en la sección de resultados. |
-| Usuario, Konsole | Transcripciones de `Hello from Docker!` y del servicio `servidor` en `Up`, compartidas en la sesión de verificación del 13 de diciembre. |
+| Registros de ejecución en consola | [Extracto de la ejecución](evidencias/verificacion-linux-2026-12-13/resultados.txt) con versiones, salidas de pytest y Node, enumeración y códigos HTTP del contenedor. Se abreviaron las rutas temporales en la advertencia de pytest. |
+| Verificación en navegador | Se transcribieron las probabilidades, trayectorias, alerta de entrada y respuestas de Swagger observadas en la sección de resultados. |
+| Terminal local (Konsole) | Transcripciones de `Hello from Docker!` y del servicio `servidor` en `Up`, compartidas en la sesión de verificación del 13 de diciembre. |
 | Repositorio | [Casos de backend](../../Backend/pruebas/), [pruebas HMM del frontend](../../Frontend/pruebas/hmm.test.mjs), [referencias bayesianas](../pruebas.md#201-comparación-de-los-cinco-ejercicios-obligatorios) y [referencias HMM](../hmm/ejemplos-notas.md). El [registro de despliegue del 12 de diciembre](verificacion-despliegue.md) queda como antecedente. |
 
 ## 8. Problemas encontrados y soluciones aplicadas
@@ -98,14 +98,14 @@ La interfaz HMM mostró `La observación 'SIMBOLO_NO_DECLARADO' no pertenece al 
 | Hallazgo | Diagnóstico y resolución |
 |---|---|
 | `permission denied` en `/var/run/docker.sock` | El usuario ejecutó Compose con `sudo` en Konsole. El intento con `sudo` reveló un problema posterior con el daemon. |
-| Docker descargó `hello-world`, pero después Compose ya no pudo conectarse al daemon | En la migración de `docker.io` a Docker CE, `dpkg` quedó con paquetes pendientes. `docker-compose-v2` y `docker-compose-plugin` intentaron instalar `/usr/libexec/docker/cli-plugins/docker-compose` y quedó un socket de systemd sin descriptor activo. Se indicaron `sudo systemctl stop docker.socket`, `sudo apt-get install docker-compose-plugin docker-compose-v2-` y `sudo systemctl start docker.service` en Konsole. `dpkg-query` y el registro de systemd corroboraron la migración completada y el inicio de Docker. El usuario confirmó el arranque de IDK. |
-| El intérprete global incluía Pydantic 1.10.14 | Las pruebas bayesianas requieren `model_validate` de Pydantic 2. Se instaló el conjunto declarado de dependencias de `requirements.txt` en un entorno temporal de Codex y se ejecutó pytest con ese intérprete. |
+| Docker descargó `hello-world`, pero después Compose ya no pudo conectarse al daemon | En la migración de `docker.io` a Docker CE, `dpkg` quedó con paquetes pendientes. `docker-compose-v2` y `docker-compose-plugin` intentaron instalar `/usr/libexec/docker/cli-plugins/docker-compose` y quedó un socket de systemd sin descriptor activo. Se indicaron `sudo systemctl stop docker.socket`, `sudo apt-get install docker-compose-plugin docker-compose-v2-` y `sudo systemctl start docker.service` en Konsole. `dpkg-query` y el registro de systemd corroboraron la migración completada y el inicio de Docker. El servicio de IDK quedó activo después de resolver el conflicto de paquetes. |
+| El intérprete global incluía Pydantic 1.10.14 | Las pruebas bayesianas requieren `model_validate` de Pydantic 2. Se instaló el conjunto declarado de dependencias de `requirements.txt` en un entorno Python temporal y se ejecutó pytest con ese intérprete. |
 | Advertencia de `TestClient` | Se registró la deprecación que emite Starlette con HTTPX. Las 63 pruebas pasaron. |
 
 ## 9. Limitaciones y comprobaciones pendientes
 
-- **Requiere ejecución local o manual.** El flujo nativo completo con Vite y Uvicorn en dos procesos queda pendiente, así como la reproducción en otras distribuciones, arquitecturas y navegadores de Linux. La verificación del 13 de diciembre cubrió el contenedor en KDE neon 24.04 y el navegador integrado de Codex.
-- El arranque y la compilación con acceso administrativo los realizó el usuario. Codex accedió por HTTP al servicio publicado y a los registros de systemd. Los privilegios de la sesión de Codex impidieron inspeccionar el digest o las versiones instaladas dentro del contenedor.
+- **Requiere ejecución local o manual.** El flujo nativo completo con Vite y Uvicorn en dos procesos queda pendiente, así como la reproducción en otras distribuciones, arquitecturas y navegadores de Linux. La verificación del 13 de diciembre cubrió el contenedor en KDE neon 24.04 y el navegador utilizado para las comprobaciones.
+- El arranque y la compilación con permisos administrativos se realizaron desde la terminal local. Las consultas HTTP y de los registros de systemd se efectuaron en el entorno de verificación. No pudo completarse la inspección del digest ni de las versiones instaladas dentro del contenedor por restricciones de permisos.
 - La comprobación de Vercel y del dominio público queda fuera de esta revisión local. Los resultados de las notas del ejercicio 9 se limitan a la evaluación de los parámetros iniciales.
 
 ## 10. Conclusiones
