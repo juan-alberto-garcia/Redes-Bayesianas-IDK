@@ -98,7 +98,7 @@ async function resolverHmm(
   const modelo = solicitud.modelo;
 
   const estados = modelo?.estados ?? solicitud.estados;
-  const simbolos = modelo?.simbolos;
+  const simbolos = modelo?.simbolos.map(simbolo => simbolo.trim());
   const pi = modelo?.pi ?? solicitud.pi;
   const a = modelo?.a ?? solicitud.transicion;
   const b = modelo?.b ?? solicitud.emision;
@@ -107,6 +107,14 @@ async function resolverHmm(
     throw new Error(
       'Faltan parámetros del modelo HMM (estados, pi, transición o emisión).'
     );
+  }
+
+  const simbolosVistos = new Set<string>();
+  for (const simbolo of simbolos ?? []) {
+    if (simbolosVistos.has(simbolo)) {
+      throw new Error(`El símbolo de observación «${simbolo}» está repetido. Usa un nombre distinto para cada símbolo.`);
+    }
+    simbolosVistos.add(simbolo);
   }
 
   const distribucionInicial: Record<string, number> = Object.fromEntries(
