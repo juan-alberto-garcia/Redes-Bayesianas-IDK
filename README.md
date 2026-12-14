@@ -8,7 +8,7 @@ Aplicación web para construir, consultar y resolver redes bayesianas discretas 
 **Equipo:** Juan Alberto Garcia Chavez, Edson Alejandro Sáyago Morales, Obed Alberto González Robledo y Francisco Rafael Hurtado Guzmán.  
 **Entrega original:** 3 de noviembre de 2026
 
-**Actualización de integración:** 12 de diciembre de 2026 · **Entrega prevista de la Parte 2:** 14 de diciembre de 2026
+**Actualización de integración:** 12 de diciembre de 2026 · **Entrega de la Parte 2:** 16 de diciembre de 2026
 
 ## Descripción
 
@@ -97,7 +97,9 @@ Redes-Bayesianas-IDK/
 │   ├── pruebas/
 │   └── entregables/
 │       ├── Memoria Técnica.pdf
-│       └── Manual de Usuario.pdf
+│       ├── Manual de Usuario.pdf
+│       ├── Memoria_Tecnica_IDK_Parte_2.pdf
+│       └── Manual_Usuario_IDK_Parte_2.pdf
 ├── compose.yaml
 └── README.md
 ```
@@ -322,12 +324,12 @@ El verificador independiente de redes bayesianas de la Parte 1 se puede ejecutar
 
 ## Documentación
 
-El índice reúne la arquitectura, los dos módulos, las pruebas y los entregables. Los PDF conservan la revisión académica de la Parte 1 y el manual actualizado describe la aplicación integrada.
+El índice reúne la arquitectura, los dos módulos, las pruebas y los entregables. El manual de la aplicación integrada cubre Redes Bayesianas y HMM.
 
 - [Índice de documentación](documentacion/README.md)
 - [Manual de la aplicación integrada](documentacion/entregables/manual-aplicacion-integrada.md)
-- [Memoria Técnica.pdf](documentacion/entregables/Memoria%20T%C3%A9cnica.pdf)
-- [Manual de Usuario.pdf](documentacion/entregables/Manual%20de%20Usuario.pdf)
+- **Parte 2 · 16 de diciembre de 2026.** [Memoria técnica de HMM](documentacion/entregables/Memoria_Tecnica_IDK_Parte_2.pdf) y [manual de usuario de HMM](documentacion/entregables/Manual_Usuario_IDK_Parte_2.pdf).
+- **Archivo histórico de la Parte 1.** [Memoria técnica](documentacion/entregables/Memoria%20T%C3%A9cnica.pdf) y [manual de usuario](documentacion/entregables/Manual%20de%20Usuario.pdf).
 - [Registro de pruebas](documentacion/pruebas.md)
 - [Informe de correcciones finales de la Parte 2](documentacion/pruebas/informe-correcciones-entrega.md)
 - [Ejercicios HMM de las notas de clase](documentacion/hmm/ejemplos-notas.md)

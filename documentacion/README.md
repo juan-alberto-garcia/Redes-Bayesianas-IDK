@@ -12,6 +12,8 @@
 
 **Verificación en GNU/Linux con Docker Compose** · 13 de diciembre de 2026
 
+**Entrega de la Parte 2** · 16 de diciembre de 2026
+
 | Documento o sección | Contenido |
 |---|---|
 | [README principal](../README.md) · [Frontend](../Frontend/README.md) | Requisitos, instalación, puertos y uso de la aplicación integrada. |
@@ -21,7 +23,9 @@
 | [Organización de pruebas](pruebas/README.md) · [Registro histórico](pruebas.md) · [Auditoría HMM](pruebas/informe-correcciones-entrega.md) · [Verificación del despliegue](pruebas/verificacion-despliegue.md) · [Verificación en GNU/Linux](pruebas/verificacion-linux.md) | Evidencias por fecha y resultados funcionales de ambos módulos con Docker Compose. |
 | [Verificador independiente](../verificador_independiente/README.md) | Contraste de la eliminación de variables con enumeración exhaustiva. |
 | [Contribuciones y trazabilidad](contribuciones.md) | Autoría, cambios, commits, pull requests y evidencias. |
-| [Manual de la aplicación integrada](entregables/manual-aplicacion-integrada.md) · [Entregables académicos](entregables/README.md) | Guía de ambos módulos con capturas del contenedor. El índice de entregables conserva los dos PDF de la Parte 1. |
+| [Manual de la aplicación integrada](entregables/manual-aplicacion-integrada.md) · [Entregables académicos](entregables/README.md) | Guía de ambos módulos con capturas del contenedor e índice de las dos entregas. |
+| Parte 2 · [Memoria técnica de HMM](entregables/Memoria_Tecnica_IDK_Parte_2.pdf) y [manual de usuario de HMM](entregables/Manual_Usuario_IDK_Parte_2.pdf) | Implementación, validación y uso del módulo HMM. |
+| Archivo histórico de la Parte 1 · [Memoria técnica](entregables/Memoria%20T%C3%A9cnica.pdf) y [manual de usuario](entregables/Manual%20de%20Usuario.pdf) | Documentación académica de Redes Bayesianas. |
 
 ## Estado de la evolución
 
