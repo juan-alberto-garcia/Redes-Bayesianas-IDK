@@ -1,0 +1,162 @@
+.hmm-resultados-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-top: 1rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  color: #1e293b;
+}
+
+.hmm-resultados-card.hmm-error {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.hmm-estado-texto {
+  margin: 0;
+  color: #64748b;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.hmm-resultados-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.hmm-resultados-header h2 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.15rem;
+}
+
+.hmm-badge {
+  display: inline-block;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.hmm-btn-secundario {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.hmm-metricas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.hmm-metrica {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.hmm-metrica-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-bottom: 0.2rem;
+}
+
+.hmm-seccion {
+  margin-top: 1.25rem;
+}
+
+.hmm-seccion h3 {
+  font-size: 0.95rem;
+  margin: 0 0 0.6rem 0;
+  color: #334155;
+}
+
+.hmm-secuencia-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hmm-chip-estado {
+  background: #dbeafe;
+  color: #1e40af;
+  font-weight: 600;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.hmm-flecha {
+  color: #94a3b8;
+  font-weight: bold;
+}
+
+.hmm-tabla-wrapper {
+  overflow-x: auto;
+}
+
+.hmm-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.hmm-tabla th,
+.hmm-tabla td {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.hmm-tabla th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+}
+
+.hmm-barras-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.hmm-barra-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.hmm-barra-fondo {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hmm-barra-relleno {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
